@@ -33,7 +33,7 @@ export async function callAI(st, { system, user, max, model, quick }) {
   const FALLBACK = ['gemini-3.5-flash-lite'];
   const gem = async m => {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, ...(quick ? { signal: AbortSignal.timeout(8000) } : {}),
       body: JSON.stringify({
         ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
         contents: [{ role: 'user', parts: [{ text: user }] }],
