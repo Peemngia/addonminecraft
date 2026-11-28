@@ -49,8 +49,8 @@ async function show(){const v=$('v');v.textContent='กำลังโหลด�
     const en=h('input');en.type='checkbox';en.checked=s.enabled;en.style.width='auto';
     const pv=h('select');[['gemini','Google Gemini (มี free tier)'],['anthropic','Anthropic Claude (จ่ายตามใช้)']].forEach(([v,l])=>{const o=h('option',null,l);o.value=v;pv.append(o)});pv.value=s.provider||'gemini';
     const md=h('input'),dl=h('datalist');md.value=s.model;md.setAttribute('list','ml');dl.id='ml';
-    const fill=()=>{dl.textContent='';(pv.value==='gemini'?['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite']:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5']).forEach(m=>{const o=h('option');o.value=m;dl.append(o)})};fill();
-    pv.onchange=()=>{fill();md.value=pv.value==='gemini'?'gemini-2.5-flash':'claude-sonnet-5-5'};
+    const fill=()=>{dl.textContent='';(pv.value==='gemini'?['gemini-3.8-flash','gemini-3.5-flash-lite']:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5']).forEach(m=>{const o=h('option');o.value=m;dl.append(o)})};fill();
+    pv.onchange=()=>{fill();md.value=pv.value==='gemini'?'gemini-3.8-flash':'claude-sonnet-5-5'};
     const n=(v)=>{const i=h('input');i.type='number';i.value=v;return i},dq=n(s.defaultQuota),t1=n(s.tokens['ละเอียด']),t2=n(s.tokens['ปานกลาง']),t3=n(s.tokens['กระชับ']);
     const xp=h('textarea');xp.rows=5;xp.value=s.extraPrompt;const an=h('input');an.value=s.announcement;
     const res=h('p','mu'),sv=h('button',null,'บันทึกการตั้งค่า'),ts=h('button','s','ทดสอบเชื่อมต่อ AI');
