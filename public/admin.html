@@ -1,66 +1,89 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Admin · Addon Studio</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2ec;--card:#fff;--tx:#18211b;--mu:#66736a;--bd:#d3dccf;--ac:#3f9a3a;--ac2:#7bd34f;--acx:#fff;--bad:#c0392b}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#1a231d;--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--bad:#ef7a6c}}
-*,*:before,*:after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;--bg:#09090b;--bg2:#141416;--card:#111113;--tx:#f4f4f5;--mu:#8e8e98;--bd:#27272a;--ac:#3ddc84;--acx:#04130a;--bad:#f87171;--warn:#f59e0b}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f6f7;--bg2:#ebebee;--card:#ffffff;--tx:#0b0b0c;--mu:#6b6b75;--bd:#e0e0e5;--ac:#16a34a;--acx:#fff;--bad:#dc2626;--warn:#b45309}
+*,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 "Noto Sans Thai",system-ui,sans-serif}
-.w{max-width:1100px;margin:auto;padding:16px}h1{font-size:19px;margin:0}
+.w{max-width:1150px;margin:auto;padding:16px}h1{font-size:19px;margin:0}h3{margin:14px 0 8px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
-button{font:inherit;border:0;border-radius:8px;padding:7px 12px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--acx);font-weight:600;cursor:pointer}
-button.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400}button.d{background:var(--bad);color:#fff}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+input[type=checkbox]{width:auto}
+button{font:inherit;border:0;border-radius:8px;padding:7px 12px;background:var(--ac);color:var(--acx);font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400}button.s:hover{border-color:var(--ac)}button.d{background:var(--bad);color:#fff}
+a button{pointer-events:none}a{text-decoration:none;color:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.st{border:1px solid var(--bd);border-radius:12px;padding:10px}.st b{font-size:24px;display:block}.mu{color:var(--mu);font-size:13px}
-.tabs{display:flex;gap:6px;margin:12px 0}.tabs button.on{background:var(--ac);color:var(--acx)}
-.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
-.tok{font:13px ui-monospace,monospace;background:var(--bg);padding:8px;border-radius:8px;word-break:break-all;border:1px dashed var(--ac)}
+.st{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg)}.st b{font-size:24px;display:block}.mu{color:var(--mu);font-size:13px}
+.tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}.tabs button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600}
 .ok{color:var(--ac)}.bad{color:var(--bad)}label{font-size:12.5px;color:var(--mu);display:block;margin:8px 0 3px}
+.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;border:1px solid var(--bd)}.pill.ok{border-color:var(--ac)}.pill.bad{border-color:var(--bad)}
+.role{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg)}.role h4{margin:0 0 4px;font-size:14px}
+.card>.g,.card>.row{margin:8px 0}.act{display:flex;gap:4px;flex-wrap:wrap}.act button{padding:4px 8px;font-size:12.5px}
 </style></head><body><div class="w">
-<div id="login" class="card" style="max-width:380px;margin:60px auto"><h1>🔐 Admin · Addon Studio</h1><label>รหัสผ่านแอดมิน</label><input type="password" id="pw"><p class="bad" id="le"></p><div class="row"><button id="lg">เข้าสู่ระบบ</button><a href="/"><button class="s" type="button">← กลับหน้าเว็บหลัก</button></a></div></div>
+<div id="login" class="card" style="max-width:380px;margin:60px auto"><h1>🔐 Admin · Addon Studio</h1><label>รหัสผ่านแอดมิน</label><input type="password" id="pw" autocomplete="current-password"><p class="bad" id="le"></p><div class="row"><button id="lg">เข้าสู่ระบบ</button><a href="/"><button class="s" type="button">← กลับหน้าเว็บหลัก</button></a><button class="s" type="button" id="th0">🌓</button></div></div>
 <div id="app" hidden>
-<div class="row"><h1 style="flex:1">⛏️ Admin · Addon Studio</h1><a href="/"><button class="s" type="button">หน้าเว็บหลัก</button></a><button class="s" id="out">ออกจากระบบ</button></div>
+<div class="row"><h1 style="flex:1">⛏️ Admin · Addon Studio</h1><a href="/"><button class="s" type="button">หน้าเว็บหลัก</button></a><button class="s" id="th">🌓</button><button class="s" id="out">ออกจากระบบ</button></div>
 <div class="tabs" id="tabs"></div><div id="v"></div></div></div>
 <script>
 const $=i=>document.getElementById(i),h=(t,c,x,k)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;(k||[]).forEach(n=>e.append(n));return e};
-let pw=sessionStorage.getItem('pw')||'',tab='ov';
+let pw=sessionStorage.getItem('pw')||'',tab='ov',q='';
 async function A(op,x){const r=await fetch('/.netlify/functions/admin',{method:'POST',body:JSON.stringify({pw,op,...x})}),j=await r.json().catch(()=>({error:'เซิร์ฟเวอร์ตอบช้าเกินเวลา ('+r.status+') ลองกดอีกครั้ง'}));if(!r.ok)throw new Error(j.error||j.errorMessage||('เซิร์ฟเวอร์ผิดพลาด '+r.status));return j}
 const D=x=>x?new Date(x).toLocaleString('th-TH'):'-',N=x=>(x||0).toLocaleString('th-TH');
 const stat=(k,v)=>h('div','st',null,[h('b',null,v),h('span','mu',k)]);
-function logT(L){const t=h('table'),hd=h('tr');['เวลา','ผู้ใช้','งาน','ผล','โมเดล','โทเค็น เข้า/ออก','เวลา(วิ)','ข้อผิดพลาด'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
+const flip=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+const MODELS={gemini:['gemini-3.8-flash','gemini-3.5-flash-lite'],openai:['gpt-6.2-sol','gpt-6.2-astra','gpt-6.1-sol'],deepseek:['deepseek-flash','deepseek-v4-pro'],openrouter:['deepseek/deepseek-v4-flash-0731:free','google/gemma-4-31b-it:free','nvidia/nemotron-3-ultra-550b-a55b:free'],anthropic:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5']};
+function logT(L){const t=h('table'),hd=h('tr');['เวลา','ผู้ใช้','งาน','ผล','AI ที่ใช้ (ลำดับทำงาน)','โทเค็น เข้า/ออก','เวลา(วิ)','ข้อผิดพลาด'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
   L.forEach(l=>t.append(h('tr',null,null,[h('td',null,D(l.t)),h('td',null,l.user),h('td',null,l.action),h('td',l.ok?'ok':'bad',l.ok?'✓':'✖'),h('td',null,l.model||''),h('td',null,N(l.tin)+' / '+N(l.tout)),h('td',null,(l.ms/1000).toFixed(1)),h('td','mu',l.err||'')])));
   return h('div','tw',null,[t])}
 async function show(){const v=$('v');v.textContent='กำลังโหลด…';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
   try{v.textContent='';
-  if(tab==='ov'){const o=await A('overview');v.append(h('div','g',null,[stat('ผู้ใช้ทั้งหมด',N(o.users)),stat('ใช้งานเดือนนี้',N(o.active)),stat('คำขอสำเร็จเดือนนี้',N(o.requests)),stat('โทเค็นเข้า',N(o.tin)),stat('โทเค็นออก',N(o.tout)),stat('สถานะ AI',o.settings.enabled?'เปิด':'ปิด')]),h('h3',null,'กิจกรรมล่าสุด'),logT(o.logs))}
-  if(tab==='us'){const {users}=await A('users'),f=h('div','card'),tk=h('div');
-    const nm=h('input'),q=h('input'),ex=h('input'),nt=h('input');nm.placeholder='ชื่อผู้ใช้';q.type='number';q.placeholder='โควต้า/เดือน';ex.type='date';nt.placeholder='หมายเหตุ';
-    const cb=h('button',null,'+ สร้าง Token');cb.onclick=async()=>{try{const r=await A('createUser',{name:nm.value,quota:q.value,expires:ex.value,note:nt.value});tk.textContent='';tk.append(h('p','mu','Token (แสดงครั้งเดียว คัดลอกให้ผู้ใช้):'),h('div','tok',r.token));navigator.clipboard&&navigator.clipboard.writeText(r.token).catch(()=>{});setTimeout(()=>{},0);const rl=h('button','s','รีเฟรชรายชื่อ');rl.onclick=show;tk.append(rl)}catch(e){alert(e.message)}};
-    f.append(h('b',null,'สร้างผู้ใช้ใหม่'),h('div','g',null,[nm,q,ex,nt]),h('div','row',null,[cb]),tk);
-    const t=h('table'),hd=h('tr');['ชื่อ','Token','ใช้/โควต้า','หมดอายุ','ใช้ล่าสุด','สถานะ','จัดการ'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
-    users.forEach(u=>{const act=(l,fn,c)=>{const b=h('button',c||'s',l);b.onclick=async()=>{try{await fn();show()}catch(e){alert(e.message)}};return b};
-      const up=p=>A('updateUser',{id:u.id,patch:p});
-      t.append(h('tr',null,null,[h('td',null,u.name+(u.note?' · '+u.note:'')),h('td','mu','ak_…'+u.id.slice(0,6)),h('td',null,u.used+' / '+u.quota),h('td',null,u.expires?D(u.expires).split(' ')[0]:'-'),h('td',null,D(u.last)),h('td',u.disabled?'bad':'ok',u.disabled?'ปิด':'ใช้งาน'),
-        h('td','row',null,[act('โควต้า',()=>{const v=prompt('โควต้าต่อเดือน',u.quota);return v==null?0:up({quota:v})}),act('หมดอายุ',()=>{const v=prompt('วันหมดอายุ YYYY-MM-DD (ว่าง = ไม่หมด)',u.expires||'');return v==null?0:up({expires:v})}),act('โมเดล',()=>{const v=prompt('โมเดลเฉพาะผู้ใช้นี้ (ว่าง = ใช้ค่าหลัก)',u.model||'');return v==null?0:up({model:v})}),act(u.disabled?'เปิด':'ปิด',()=>up({disabled:!u.disabled})),act('รีเซ็ตการใช้',()=>up({resetUsage:true})),
-        act('Token ใหม่',async()=>{if(!confirm('ออก Token ใหม่? ของเดิมจะใช้ไม่ได้'))return;const r=await A('regen',{id:u.id});prompt('Token ใหม่ (คัดลอก)',r.token)}),act('ลบ',()=>confirm('ลบผู้ใช้ '+u.name+'?')?A('deleteUser',{id:u.id}):0,'d')])]))});
-    v.append(f,h('div','card tw',null,[t]))}
-  if(tab==='ai'){const {settings:s}=await A('overview'),F=(l,e)=>{const d=h('div');d.append(h('label',null,l),e);return d};
-    const en=h('input');en.type='checkbox';en.checked=s.enabled;en.style.width='auto';
-    const pv=h('select');[['gemini','Google Gemini (มี free tier)'],['anthropic','Anthropic Claude (จ่ายตามใช้)']].forEach(([v,l])=>{const o=h('option',null,l);o.value=v;pv.append(o)});pv.value=s.provider||'gemini';
-    const md=h('input'),dl=h('datalist');md.value=s.model;md.setAttribute('list','ml');dl.id='ml';
-    const fill=()=>{dl.textContent='';(pv.value==='gemini'?['gemini-3.8-flash','gemini-3.5-flash-lite']:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5']).forEach(m=>{const o=h('option');o.value=m;dl.append(o)})};fill();
-    pv.onchange=()=>{fill();md.value=pv.value==='gemini'?'gemini-3.8-flash':'claude-sonnet-5-5'};
-    const n=(v)=>{const i=h('input');i.type='number';i.value=v;return i},dq=n(s.defaultQuota),t1=n(s.tokens['ละเอียด']),t2=n(s.tokens['ปานกลาง']),t3=n(s.tokens['กระชับ']);
-    const xp=h('textarea');xp.rows=5;xp.value=s.extraPrompt;const an=h('input');an.value=s.announcement;
-    const res=h('p','mu'),sv=h('button',null,'บันทึกการตั้งค่า'),ts=h('button','s','ทดสอบเชื่อมต่อ AI');
-    sv.onclick=async()=>{try{await A('saveSettings',{s:{enabled:en.checked,provider:pv.value,model:md.value,defaultQuota:dq.value,t1:t1.value,t2:t2.value,t3:t3.value,extraPrompt:xp.value,announcement:an.value}});res.textContent='✓ บันทึกแล้ว'}catch(e){res.textContent=e.message}};
-    ts.onclick=async()=>{res.textContent='กำลังทดสอบ…';try{const r=await A('test');res.textContent=(r.ok?'✓ ':'✖ ')+r.model+': '+r.reply}catch(e){res.textContent=e.message}};
-    v.append(h('div','card',null,[h('div','row',null,[en,h('b',null,'เปิดระบบ AI (ปิดเพื่อหยุดทุกคนทันที)')]),F('ผู้ให้บริการ AI',pv),F('โมเดลหลัก (พิมพ์ชื่อรุ่นเองได้ ดูรุ่นที่ใช้ได้ใน aistudio.google.com)',md),dl,F('โควต้าเริ่มต้น/เดือน (ผู้ใช้ใหม่)',dq),h('div','g',null,[F('max tokens: ละเอียด',t1),F('ปานกลาง',t2),F('กระชับ',t3)]),F('คำสั่งเพิ่มเติมให้ AI ทุกครั้ง (สไตล์โมเดล กฎของเซิร์ฟเวอร์ ฯลฯ)',xp),F('ประกาศบนหน้าเว็บ',an),h('div','row',null,[sv,ts]),res]))}
+  if(tab==='ov'){const o=await A('overview');
+    const ks=h('div','row');Object.entries(o.providers).forEach(([k,p])=>ks.append(h('span','pill '+(o.keys[k]?'ok':'bad'),(o.keys[k]?'✓ ':'✖ ')+p.label+' ('+p.key+')')));
+    v.append(h('div','g',null,[stat('บัญชีทั้งหมด',N(o.users)),stat('ใช้งานเดือนนี้',N(o.active)),stat('คำขอสำเร็จเดือนนี้',N(o.requests)),stat('โทเค็นเข้า',N(o.tin)),stat('โทเค็นออก',N(o.tout)),stat('สถานะ AI',o.settings.enabled?'เปิด':'ปิด')]),h('h3',null,'API key ที่ตั้งไว้ใน Netlify'),ks,h('h3',null,'กิจกรรมล่าสุด'),h('div','card',null,[logT(o.logs)]))}
+  if(tab==='us'){const {users}=await A('users'),f=h('div','card');
+    const I=(ph,t)=>{const e=h('input');e.placeholder=ph;if(t)e.type=t;return e};
+    const nm=I('ชื่อผู้ใช้ (a-z 0-9 _)'),ps=I('รหัสผ่าน (6+)'),qu=I('โควต้า/เดือน (ว่าง=ค่าเริ่มต้น)','number'),cr=I('โทเค็นเริ่มต้น (เครดิตเพิ่ม)','number'),ex=I('','date'),nt=I('หมายเหตุ'),msg=h('p','mu');
+    const cb=h('button',null,'+ สร้างบัญชี');cb.onclick=async()=>{try{await A('createUser',{name:nm.value,password:ps.value,quota:qu.value,credits:cr.value,expires:ex.value,note:nt.value});show()}catch(e){msg.textContent=e.message;msg.className='bad'}};
+    f.append(h('b',null,'สร้างบัญชีให้ผู้ใช้เอง (ผู้ใช้สมัครเองได้ที่หน้าเว็บหลัก)'),h('div','g',null,[nm,ps,qu,cr,ex,nt]),h('div','row',null,[cb]),msg);
+    const sr=h('input');sr.placeholder='🔍 ค้นหาชื่อผู้ใช้/หมายเหตุ';sr.value=q;sr.style.maxWidth='320px';
+    const t=h('table'),hd=h('tr');['ผู้ใช้','สถานะ','ใช้/โควต้า','เครดิต','หมดอายุ','สมัครเมื่อ','ใช้ล่าสุด','โทเค็น AI เข้า/ออก','จัดการ'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
+    const draw=()=>{[...t.querySelectorAll('tr.u')].forEach(r=>r.remove());q=sr.value.toLowerCase();
+    users.filter(u=>(u.id+' '+(u.note||'')).toLowerCase().includes(q)).forEach(u=>{const act=(l,fn,c)=>{const b=h('button',c||'s',l);b.onclick=async()=>{try{await fn();show()}catch(e){alert(e.message)}};return b};
+      const up=p=>A('updateUser',{id:u.id,patch:p}),expired=u.expires&&Date.parse(u.expires)<Date.now();
+      const tr=h('tr','u',null,[h('td',null,u.id+(u.note?' · '+u.note:'')),h('td',null,null,[h('span','pill '+(u.disabled||expired?'bad':'ok'),u.disabled?'ระงับ':expired?'หมดอายุ':'ใช้งาน')]),h('td',null,N(u.used)+' / '+N(u.quota)),h('td',null,N(u.credits)),h('td',null,u.expires?D(u.expires).split(' ')[0]:'-'),h('td',null,D(u.created).split(' ')[0]),h('td',null,D(u.last)),h('td',null,N(u.tin)+' / '+N(u.tout)),
+        h('td',null,null,[h('div','act',null,[act('+ โทเค็น',()=>{const v=prompt('เพิ่มโทเค็น (เครดิตการสร้าง) ให้ '+u.id+' กี่ครั้ง? (ใส่ติดลบเพื่อลด)','10');return v==null?0:A('grant',{id:u.id,amount:v})}),act('โควต้า',()=>{const v=prompt('โควต้าต่อเดือน (ว่าง = ใช้ค่าเริ่มต้น)',u.quota);return v==null?0:up({quota:v})}),act('หมดอายุ',()=>{const v=prompt('วันหมดอายุ YYYY-MM-DD (ว่าง = ไม่หมด)',u.expires||'');return v==null?0:up({expires:v})}),act('หมายเหตุ',()=>{const v=prompt('หมายเหตุ',u.note||'');return v==null?0:up({note:v})}),act(u.disabled?'เปิด':'ระงับ',()=>up({disabled:!u.disabled})),act('รีเซ็ตการใช้',()=>up({resetUsage:true})),act('ตั้งรหัสใหม่',()=>{const v=prompt('รหัสผ่านใหม่ของ '+u.id+' (6 ตัวขึ้นไป)');return v==null?0:A('setPassword',{id:u.id,password:v})}),act('ลบ',()=>confirm('ลบบัญชี '+u.id+'? กู้คืนไม่ได้')?A('deleteUser',{id:u.id}):0,'d')])])]);t.append(tr)})};
+    sr.oninput=draw;draw();
+    v.append(f,h('div','row',null,[sr,h('span','mu',null,null)]),h('div','card tw',null,[t]),h('p','mu','"โทเค็น" = เครดิตการสร้าง addon เพิ่มเติม จะถูกใช้เมื่อโควต้าประจำเดือนหมด และไม่หายเมื่อขึ้นเดือนใหม่'))}
+  if(tab==='ai'){const o=await A('overview'),s=o.settings,F=(l,e)=>{const d=h('div');d.append(h('label',null,l),e);return d};
+    const ck=(on)=>{const i=h('input');i.type='checkbox';i.checked=!!on;return i};
+    const en=ck(s.enabled),so=ck(s.signupOpen);
+    const n=v=>{const i=h('input');i.type='number';i.value=v;return i},dq=n(s.defaultQuota),t1=n(s.tokens['ละเอียด']),t2=n(s.tokens['ปานกลาง']),t3=n(s.tokens['กระชับ']);
+    const R={},rs=h('div','g');
+    const info={planner:['1) นักวางแผน (Planner)','ออกแบบแผนงาน/สถิติ/สกิล/สูตรคราฟต์ แล้วส่งต่อให้นักสร้าง เหมาะกับ GPT'],builder:['2) นักสร้าง (Builder) — ต้องมี','เขียนไฟล์ addon ทั้งหมดตามแผน เหมาะกับ Gemini'],reviewer:['3) ผู้ตรวจ (Reviewer)','ตรวจ JSON/ชื่อ/บาลานซ์แล้วแก้ให้ ใช้เครดิตและเวลาเพิ่ม']};
+    ['planner','builder','reviewer'].forEach(k=>{const r=s.roles[k],on=k==='builder'?null:ck(r.on),pv=h('select'),md=h('input'),dl=h('datalist'),res=h('p','mu'),wrn=h('p','bad'),tb=h('button','s','ทดสอบ');
+      Object.entries(o.providers).forEach(([id,p])=>{const op=h('option',null,p.label+(o.keys[id]?'':' (ยังไม่มี key)'));op.value=id;pv.append(op)});pv.value=r.provider;md.value=r.model;dl.id='dl_'+k;md.setAttribute('list',dl.id);
+      const fill=()=>{dl.textContent='';(MODELS[pv.value]||[]).forEach(m=>{const e=h('option');e.value=m;dl.append(e)});wrn.textContent=o.keys[pv.value]?'':'⚠ ยังไม่ได้ตั้ง '+o.providers[pv.value].key+' ใน Netlify'};fill();
+      pv.onchange=()=>{fill();md.value=(MODELS[pv.value]||[''])[0]};
+      tb.onclick=async()=>{res.textContent='กำลังทดสอบ…(ต้องกดบันทึกก่อนถ้าเพิ่งเปลี่ยนค่า)';try{const x=await A('test',{role:k});res.textContent=(x.ok?'✓ ':'✖ ')+x.model+': '+x.reply}catch(e){res.textContent=e.message}};
+      R[k]={on,pv,md};
+      rs.append(h('div','role',null,[h('h4',null,info[k][0]),h('div','mu',info[k][1]),...(on?[h('div','row',null,[on,h('span',null,'เปิดใช้บทบาทนี้')])]:[]),F('ผู้ให้บริการ',pv),F('โมเดล (พิมพ์ชื่อรุ่นเองได้)',md),dl,wrn,h('div','row',null,[tb]),res]))});
+    const xp=h('textarea');xp.rows=4;xp.value=s.extraPrompt;const an=h('input');an.value=s.announcement;
+    const res=h('p','mu'),sv=h('button',null,'บันทึกการตั้งค่า');
+    sv.onclick=async()=>{try{const roles={};for(const k in R)roles[k]={on:R[k].on?R[k].on.checked:true,provider:R[k].pv.value,model:R[k].md.value};
+      await A('saveSettings',{s:{enabled:en.checked,signupOpen:so.checked,defaultQuota:dq.value,t1:t1.value,t2:t2.value,t3:t3.value,extraPrompt:xp.value,announcement:an.value,roles}});res.textContent='✓ บันทึกแล้ว';res.className='ok'}catch(e){res.textContent=e.message;res.className='bad'}};
+    v.append(h('div','card',null,[h('div','row',null,[en,h('b',null,'เปิดระบบ AI (ปิดเพื่อหยุดทุกคนทันที)')]),h('div','row',null,[so,h('span',null,'เปิดรับสมัครสมาชิกใหม่')])]),
+      h('h3',null,'🤝 AI ทำงานร่วมกัน'),h('p','mu','งานหนึ่งชิ้นจะผ่านบทบาทตามลำดับ: นักวางแผน → นักสร้าง → ผู้ตรวจ (บทบาทที่ปิดหรือไม่มี key จะถูกข้าม เหลือนักสร้างอย่างเดียวก็ใช้งานได้) นับเป็น 1 ครั้งต่อการสร้าง'),rs,
+      h('div','card',null,[F('โควต้าเริ่มต้น/เดือน (บัญชีใหม่)',dq),h('div','g',null,[F('max tokens: ละเอียด',t1),F('ปานกลาง',t2),F('กระชับ',t3)]),F('คำสั่งเพิ่มเติมให้ AI ทุกครั้ง (สไตล์โมเดล กฎของเซิร์ฟเวอร์ ฯลฯ)',xp),F('ประกาศบนหน้าเว็บ (ทุกคนเห็น)',an),h('div','row',null,[sv]),res].filter(Boolean)))}
   if(tab==='lg'){const {logs}=await A('logs'),c=h('button','d','ล้าง log');c.onclick=async()=>{if(confirm('ล้าง log ทั้งหมด?')){await A('clearLogs');show()}};v.append(h('div','row',null,[c]),h('div','card',null,[logT(logs)]))}
   }catch(e){v.textContent='';v.append(h('p','bad',e.message))}}
 async function enter(){try{await A('ping');$('login').hidden=true;$('app').hidden=false;show()}catch(e){$('le').textContent=e.message;sessionStorage.removeItem('pw')}}
-[['ov','ภาพรวม'],['us','ผู้ใช้ & Token'],['ai','ตั้งค่า AI'],['lg','Log']].forEach(([k,l])=>{const b=h('button','s',l);b.dataset.t=k;b.onclick=()=>{tab=k;show()};$('tabs').append(b)});
+[['ov','ภาพรวม'],['us','บัญชีผู้ใช้'],['ai','ตั้งค่า AI'],['lg','Log']].forEach(([k,l])=>{const b=h('button','s',l);b.dataset.t=k;b.onclick=()=>{tab=k;show()};$('tabs').append(b)});
 $('lg').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('pw',pw);enter()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('lg').click()};
-$('out').onclick=()=>{sessionStorage.removeItem('pw');location.reload()};if(pw)enter();
+$('out').onclick=()=>{sessionStorage.removeItem('pw');location.reload()};$('th').onclick=$('th0').onclick=flip;if(pw)enter();
 </script></body></html>

@@ -4,27 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Addon Builder สำหรับ Minecraft</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#eef2ec;--bg2:#dfe9db;--card:rgba(255,255,255,.82);--tx:#18211b;--mu:#66736a;--bd:#d3dccf;--ac:#3f9a3a;--ac2:#7bd34f;--acx:#fff;--code:#111a14;--codetx:#cfeec6;--warn:#b4531a}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1511;--bg2:#17211a;--card:rgba(28,38,31,.78);--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--code:#0a0f0b;--codetx:#c9e8c1;--warn:#eb9d66}}
-:root[data-theme="dark"]{--bg:#0f1511;--bg2:#17211a;--card:rgba(28,38,31,.78);--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--code:#0a0f0b;--codetx:#c9e8c1;--warn:#eb9d66}
+/* ธีมดำเป็นค่าเริ่มต้น สลับเป็นขาวได้ (จำค่าไว้ในเครื่อง) */
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+--bg:#09090b;--bg2:#141416;--card:#111113;--tx:#f4f4f5;--mu:#8e8e98;--bd:#27272a;--ac:#3ddc84;--ac2:#3ddc84;--acx:#04130a;--code:#0b0b0c;--codetx:#cfeec6;--warn:#f59e0b;--bad:#f87171}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f6f7;--bg2:#ebebee;--card:#ffffff;--tx:#0b0b0c;--mu:#6b6b75;--bd:#e0e0e5;--ac:#16a34a;--ac2:#16a34a;--acx:#ffffff;--code:#16161a;--codetx:#cfeec6;--warn:#b45309;--bad:#dc2626}
 *,*:before,*:after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100%;color:var(--tx);font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,var(--bg2),transparent),radial-gradient(700px 400px at 100% 0,var(--bg2),transparent),var(--bg)}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;max-width:1280px;margin:auto}
-.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--ac2),var(--ac));display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px rgba(63,154,58,.4)}
+body{margin:0;min-height:100%;color:var(--tx);font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif;background:var(--bg)}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 20px;max-width:1280px;margin:auto}
+.logo{width:38px;height:38px;border-radius:9px;background:var(--ac);display:grid;place-items:center;font-size:20px}
 h1{font:14px/1.3 "Press Start 2P",monospace;margin:0;flex:1}
 h1 small{display:block;font:12px "Noto Sans Thai",sans-serif;color:var(--mu);margin-top:4px}
 main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:16px;padding:0 20px 24px;max-width:1280px;margin:auto}
 @media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
 h2{font-size:13px;margin:0 0 10px;color:var(--mu);font-weight:600;letter-spacing:.3px}
 textarea,input[type=text],select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
 textarea:focus,input:focus{outline:2px solid var(--ac);outline-offset:-1px}
 #prompt{min-height:96px;resize:vertical}
-button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--acx);cursor:pointer;font-weight:600;transition:transform .1s}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:var(--ac);color:var(--acx);cursor:pointer;font-weight:600;transition:transform .1s,opacity .1s}
 button:hover{transform:translateY(-1px)}button:disabled{opacity:.5;cursor:default;transform:none}
 button.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400}
 button.s:hover{border-color:var(--ac)}
@@ -53,9 +54,9 @@ button.s:hover{border-color:var(--ac)}
 .badge{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--mu)}
 .chev{transition:transform .2s;color:var(--mu)}.acc.open .chev{transform:rotate(90deg)}
 .bd{display:none;padding:0 12px 12px}.acc.open .bd{display:block}
-.stage{height:270px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2b3a30,#0b110d);overflow:hidden;position:relative;touch-action:none;cursor:grab}
+.stage{height:270px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2a2a2f,#09090b);overflow:hidden;position:relative;touch-action:none;cursor:grab}
 .stage canvas{display:block;width:100%!important;height:100%!important}
-.stage .tag{position:absolute;left:10px;top:8px;font-size:11px;color:#9fb8a4;pointer-events:none}
+.stage .tag{position:absolute;left:10px;top:8px;font-size:11px;color:#a1a1aa;pointer-events:none}
 .rgrid{display:flex;align-items:center;gap:16px;justify-content:center;padding:18px;border-radius:12px;background:var(--bg2);flex-wrap:wrap}
 .g3{display:grid;grid-template-columns:repeat(3,46px);gap:4px;background:#8b8b8b;padding:6px;border-radius:6px}
 .g3 i{width:46px;height:46px;background:#c6c6c6;border:2px solid #555;display:grid;place-items:center;font:700 14px monospace;color:#111;font-style:normal}
@@ -68,10 +69,22 @@ button.s:hover{border-color:var(--ac)}
 #ed{min-height:320px;background:var(--code);color:var(--codetx);font:12.5px/1.5 ui-monospace,monospace;border:0;resize:vertical;white-space:pre}
 .warn{color:var(--warn);font-size:13px;margin:4px 0}
 input[type=range]{accent-color:var(--ac);width:90px}
+input[type=password]{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.chip{font-size:12.5px;padding:6px 10px;border:1px solid var(--bd);border-radius:99px;color:var(--mu);white-space:nowrap}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}.gate[hidden]{display:none}
+.gate .card{width:100%;max-width:380px}.gate h2{font-size:18px;color:var(--tx);margin:0 0 4px}
+.gate label{font-size:12.5px;color:var(--mu);display:block;margin:10px 0 3px}.gate .bad{color:var(--bad);min-height:20px;font-size:13px;margin:8px 0 0}
+.gate .tabs{margin:12px 0 0}.gate .go{width:100%;margin-top:6px;padding:11px}
 </style>
 </head>
 <body>
-<header><div class="logo">⛏️</div><h1>ADDON BUILDER<small>สร้าง addon Minecraft Bedrock ด้วย AI พร้อมพรีวิวเรียลไทม์</small></h1><a href="/admin.html" class="s" id="adm" style="text-decoration:none;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);color:inherit;white-space:nowrap">🔐 แอดมิน</a><button class="s" id="theme" aria-label="ธีม">🌓</button></header>
+<div class="gate" id="gate" hidden><div class="card"><h2>⛏️ ADDON BUILDER</h2><div class="mu">สร้างบัญชีหรือเข้าสู่ระบบเพื่อเริ่มสร้าง addon</div>
+<div class="tabs"><button class="s on" id="tl">เข้าสู่ระบบ</button><button class="s" id="ts">สมัครสมาชิก</button></div>
+<label>ชื่อผู้ใช้ (a-z 0-9 _ ยาว 3-20)</label><input type="text" id="gu" autocomplete="username" autocapitalize="off">
+<label>รหัสผ่าน (6 ตัวขึ้นไป)</label><input type="password" id="gp" autocomplete="current-password">
+<p class="bad" id="ge"></p><button class="go" id="gg">เข้าสู่ระบบ</button>
+<div style="text-align:center;margin-top:10px"><a href="/admin.html" class="mu">แอดมิน</a> · <a href="#" class="mu" id="gt">สลับธีม</a></div></div></div>
+<header><div class="logo">⛏️</div><h1>ADDON BUILDER<small>สร้าง addon Minecraft Bedrock ด้วย AI พร้อมพรีวิวเรียลไทม์</small></h1><span class="chip" id="who" hidden></span><button class="s" id="pwbtn" hidden title="เปลี่ยนรหัสผ่าน">🔑</button><button class="s" id="lo" hidden>ออกจากระบบ</button><a href="/admin.html" class="s" id="adm" style="text-decoration:none;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--bd);color:inherit;white-space:nowrap">🔐 แอดมิน</a><button class="s" id="theme" aria-label="สลับธีมดำ/ขาว" title="สลับธีมดำ/ขาว">🌓</button></header>
 <main>
 <section>
 <div class="card">
@@ -84,8 +97,7 @@ input[type=range]{accent-color:var(--ac);width:90px}
 <div class="set"><div><label>Namespace</label><input type="text" id="ns" value="myaddon"></div><div><label>@minecraft/server</label><input type="text" id="ver" value="1.16.0"></div>
 <div><label>ประเภท</label><select id="kind"><option>ผสมได้ทุกอย่าง</option><option>อาวุธและเครื่องมือ</option><option>มอนสเตอร์/บอส</option><option>บล็อกและโลก</option><option>ระบบเกม/คำสั่ง</option><option>เอฟเฟกต์/เวทมนตร์</option></select></div>
 <div><label>ความโหด</label><select id="pw"><option>สมดุล</option><option>โหด</option><option>สุดโหด</option></select></div>
-<div><label>ความละเอียด</label><select id="dt"><option>ละเอียด</option><option>ปานกลาง</option><option>กระชับ</option></select></div>
-<div><label>Token ของคุณ (ขอจากแอดมิน)</label><input type="text" id="code"></div></div>
+<div><label>ความละเอียด</label><select id="dt"><option>ละเอียด</option><option>ปานกลาง</option><option>กระชับ</option></select></div></div>
 <div class="row" style="margin-top:10px"><button class="s" id="un">↩ ย้อนกลับ</button><button class="s" id="lint">🔍 ตรวจ addon</button></div>
 </div>
 </section>
@@ -116,7 +128,7 @@ const KIND={item:['⚔️','ไอเทม'],block:['🧱','บล็อก'],e
 let addon=null,sel=null,uu={},filter='all',paused=false,speed=1,T=0;const live={};
 const note=t=>{$('st').textContent=t||''};
 const say=(t,u)=>{const d=h('div','m'+(u?' u':''),t);$('log').append(d);$('log').scrollTop=1e9};
-$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'};
+const flip=()=>{const r=document.documentElement,n=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};$('theme').onclick=flip;
 const ideas=["ดาบไฟ + สูตรคราฟต์","มอนสเตอร์สไลม์ม่วงดรอปเพชร","บล็อกเรืองแสงพร้อมประกายลอย","ไม้กายสิทธิ์ยิงสายฟ้า","ค้างคาวยักษ์บินได้","คำสั่งแชต !home วาร์ปกลับบ้าน","เอฟเฟกต์วงเวทมนตร์รอบตัวผู้เล่น"];
 ideas.forEach(t=>{const b=h('button','s',t);b.onclick=()=>{$('prompt').value=t};$('chips').append(b)});
 const rb=h('button','s','🎲 สุ่ม');rb.onclick=()=>{$('prompt').value=ideas[Math.random()*ideas.length|0]};$('chips').append(rb);
@@ -263,11 +275,12 @@ function setAddon(j){if(addon)hist.push(JSON.stringify({addon,uu}));
   addon={name:(j.name||'MyAddon').replace(/[^\w-]/g,'')||'MyAddon',description:j.description||'',files:fl,pieces:ps};sel=null}
 async function api(body){
   const id=crypto.randomUUID(),F='/.netlify/functions/';
-  const r=await fetch(F+'generate-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,id,token:$('code').value.trim(),opts:{ns:$('ns').value.trim().toLowerCase()||'myaddon',ver:$('ver').value.trim(),kind:$('kind').value,pw:$('pw').value,dt:$('dt').value}})});
+  const r=await fetch(F+'generate-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,id,token:TOK,opts:{ns:$('ns').value.trim().toLowerCase()||'myaddon',ver:$('ver').value.trim(),kind:$('kind').value,pw:$('pw').value,dt:$('dt').value}})});
   if(!r.ok)throw new Error('ส่งคำสั่งไม่สำเร็จ ('+r.status+')');
   for(let i=0;i<200;i++){await new Promise(z=>setTimeout(z,3000));
-    const j=await(await fetch(F+'job?id='+id)).json();
-    if(j.status==='pending')continue;if(j.error)throw new Error(j.error);return j.data}
+    const rr=await fetch(F+'job?id='+id,{headers:{'x-token':TOK}}),j=await rr.json().catch(()=>({status:'pending'}));
+    if(rr.status===401){showGate();throw new Error(j.error)}
+    if(j.status==='pending'){if(j.stage)note('🤝 '+j.stage+' (AI ทำงานร่วมกัน)');continue}if(j.error)throw new Error(j.error);return j.data}
   throw new Error('หมดเวลารอ AI')}
 const snap=()=>({name:addon.name,description:addon.description,files:addon.files,pieces:addon.pieces});
 $('go').onclick=async()=>{
@@ -348,11 +361,25 @@ try{const sv=JSON.parse(localStorage.getItem('ab'));if(sv&&sv.addon){addon=sv.ad
 
 const LN=lint;lint=()=>{const o=LN();(addon?addon.pieces:[]).forEach(p=>{if(p.model){const nm=p.name||'model',n=(p.model.bones||[]).reduce((a,b)=>a+(b.cubes||[]).length,0);
   if(!/^\w+:\w+$/.test(p.id||''))o.push('✖ '+nm+': model ต้องมี id รูปแบบ ns:name');if(!n)o.push('✖ '+nm+': โมเดลไม่มี cubes');else if(n<12)o.push('⚠ '+nm+': โมเดลมีแค่ '+n+' cubes อาจดูเรียบเกินไป')}});return o};
-$('code').value=localStorage.getItem('ab_tok')||'';
-async function me(){const t=$('code').value.trim();localStorage.setItem('ab_tok',t);if(!t){note('');return}
-  try{const r=await fetch('/.netlify/functions/job?me=1',{headers:{'x-token':t}}),j=await r.json();note(r.ok?'👤 '+j.name+' · ใช้ '+j.used+'/'+j.quota+' ครั้งเดือนนี้':j.error)}catch(e){}}
-$('code').onchange=me;me();
-fetch('/.netlify/functions/job?config=1').then(r=>r.json()).then(c=>{if(c.announcement)say('📢 '+c.announcement);if(c.enabled===false)say('⚠ ระบบ AI ปิดชั่วคราว')}).catch(()=>{});
+let TOK='';try{TOK=localStorage.getItem('ab_sess')||''}catch(e){}
+const AU=async(op,x)=>{const r=await fetch('/.netlify/functions/auth',{method:'POST',headers:{'x-token':TOK},body:JSON.stringify({op,...x})}),j=await r.json().catch(()=>({error:'เซิร์ฟเวอร์ผิดพลาด ('+r.status+')'}));if(!r.ok){const e=new Error(j.error);e.status=r.status;throw e}return j};
+let mode='login',signupOpen=true;
+function showGate(){$('gate').hidden=false;['who','pwbtn','lo'].forEach(i=>$(i).hidden=true)}
+function setMe(m){$('gate').hidden=true;$('who').hidden=false;$('pwbtn').hidden=false;$('lo').hidden=false;
+  $('who').textContent='👤 '+m.name+' · ใช้ '+m.used+'/'+m.quota+(m.credits?' · +'+m.credits+' เครดิต':'');note('')}
+async function me(){if(!TOK){showGate();return}
+  try{setMe((await AU('me')).me)}catch(e){if(e.status===401){TOK='';try{localStorage.removeItem('ab_sess')}catch(x){}showGate()}}}
+function setMode(m){mode=m;$('tl').classList.toggle('on',m==='login');$('ts').classList.toggle('on',m==='signup');$('gg').textContent=m==='login'?'เข้าสู่ระบบ':'สมัครและเข้าใช้งาน';$('gp').autocomplete=m==='login'?'current-password':'new-password';$('ge').textContent=''}
+$('tl').onclick=()=>setMode('login');$('ts').onclick=()=>{if(!signupOpen){$('ge').textContent='ตอนนี้ปิดรับสมัครสมาชิกใหม่';return}setMode('signup')};
+$('gg').onclick=async()=>{$('ge').textContent='';$('gg').disabled=true;
+  try{const j=await AU(mode,{username:$('gu').value,password:$('gp').value});TOK=j.token;try{localStorage.setItem('ab_sess',TOK)}catch(e){}$('gp').value='';setMe(j.me)}catch(e){$('ge').textContent=e.message}
+  $('gg').disabled=false};
+$('gp').onkeydown=$('gu').onkeydown=e=>{if(e.key==='Enter')$('gg').click()};
+$('gt').onclick=e=>{e.preventDefault();flip()};
+$('lo').onclick=async()=>{try{await AU('logout')}catch(e){}TOK='';try{localStorage.removeItem('ab_sess')}catch(e){}showGate()};
+$('pwbtn').onclick=async()=>{const o=prompt('รหัสผ่านเดิม');if(o==null)return;const n=prompt('รหัสผ่านใหม่ (6 ตัวขึ้นไป)');if(n==null)return;try{await AU('password',{old:o,password:n});alert('เปลี่ยนรหัสผ่านแล้ว')}catch(e){alert(e.message)}};
+fetch('/.netlify/functions/auth',{method:'POST',body:JSON.stringify({op:'config'})}).then(r=>r.json()).then(c=>{signupOpen=c.signupOpen!==false;if(!signupOpen)$('ts').style.opacity=.5;if(c.announcement)say('📢 '+c.announcement);if(c.enabled===false)say('⚠ ระบบ AI ปิดชั่วคราว')}).catch(()=>{});
+me();
 </script>
 </body>
 </html>

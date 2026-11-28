@@ -1,53 +1,51 @@
-# Addon Studio (Netlify) — เว็บสร้าง addon Minecraft ด้วย AI + หน้า Admin
+# Addon Studio (Netlify) — เว็บสร้าง addon Minecraft ด้วย AI หลายตัวทำงานร่วมกัน
 
-## โครงสร้าง
-- `public/index.html` เว็บหลัก (พรีวิว 3 มิติ, สร้างโมเดลเอง, ส่งออก .mcaddon)
-- `public/admin.html` หน้าแอดมิน (จัดการผู้ใช้/Token, ตั้งค่า AI, ดู log)
-- `netlify/functions/` ฟังก์ชันหลังบ้าน (generate-background, job, admin, prompt, _shared)
-- `netlify.toml`, `package.json`
+## ฟีเจอร์
+- ผู้ใช้ต้อง **สมัครบัญชี/ล็อกอิน** ก่อนใช้งาน (ไม่มีช่อง Token แล้ว) รหัสผ่านเก็บแบบ hash
+- **AI ทำงานร่วมกัน** นักวางแผน (เช่น GPT) → นักสร้าง (เช่น Gemini) → ผู้ตรวจ (เช่น DeepSeek) เลือกเจ้า/รุ่นแต่ละบทบาทได้ในหน้าแอดมิน
+- รองรับ Gemini, OpenAI GPT, DeepSeek, OpenRouter, Claude
+- หน้าแอดมิน: ดูบัญชีทั้งหมด, ระงับ/เปิด, ตั้งโควต้า, ตั้งวันหมดอายุ, ตั้งรหัสใหม่, **เพิ่ม/ลดโทเค็น (เครดิตการสร้าง)**, ลบบัญชี, ดู log, เปิด/ปิดรับสมัคร
+- ธีมดำเป็นค่าเริ่มต้น กดปุ่ม 🌓 สลับเป็นขาวได้ (จำค่าไว้)
 
 ## ขึ้นเว็บบน Netlify
-Netlify แบบลากวางโฟลเดอร์ใช้ไม่ได้ เพราะต้องติดตั้งแพ็กเกจของฟังก์ชัน ให้ใช้วิธีใดวิธีหนึ่ง:
-1. อัปโหลดโฟลเดอร์นี้ขึ้น GitHub → Netlify: Add new site → Import an existing project → เลือก repo (ไม่ต้องแก้ build settings)
-2. หรือใช้ CLI: `npm i -g netlify-cli` → `netlify login` → `netlify init` → `netlify deploy --prod`
+อัปโค้ดขึ้น GitHub แล้วเชื่อมกับ Netlify (Import an existing project) ลากวางโฟลเดอร์ตรง ๆ ใช้ไม่ได้ เพราะฟังก์ชันต้องติดตั้งแพ็กเกจ
 
-## วิธีเอา API key (ฟรี ใช้ Gemini)
-1. เปิด https://aistudio.google.com/apikey แล้วล็อกอินด้วยบัญชี Google
-2. กด **Create API key** (ถ้าถามให้เลือกโปรเจกต์ เลือก Create new project ได้เลย)
-3. คัดลอก key ที่ขึ้นต้นด้วย `AIza...` เก็บไว้ ห้ามส่งให้ใครหรือโพสต์ในแชท
-4. ฟรี ไม่ต้องผูกบัตร แต่มีลิมิตต่อนาที/ต่อวัน และข้อมูลอาจถูกใช้ปรับปรุงโมเดล
+## API key (Environment variables)
+Site configuration → Environment variables → Add a variable → Add a single variable
+ต้องใส่ **Value** ทุกตัว (ถ้าเห็น "0 values" แปลว่ายังไม่มีค่า) แล้ว Trigger deploy ใหม่ 1 ครั้ง
 
-(ถ้าอยากใช้ Claude แทน: ขอ key ที่ console.anthropic.com ต้องเติมเครดิต แล้วไปเลือกผู้ให้บริการเป็น Anthropic ในหน้าแอดมิน → ตั้งค่า AI)
+| ตัวแปร | ใช้ทำอะไร | ขอ key ที่ |
+|---|---|---|
+| `ADMIN_PASSWORD` | รหัสผ่านเข้าหน้าแอดมิน (ตั้งเอง) | - |
+| `GEMINI_API_KEY` | Gemini (มี free tier) | aistudio.google.com/apikey |
+| `OPENAI_API_KEY` | GPT (จ่ายตามใช้) | platform.openai.com |
+| `DEEPSEEK_API_KEY` | DeepSeek (จ่ายตามใช้ ราคาถูก) | platform.deepseek.com |
+| `OPENROUTER_API_KEY` | รวมหลายโมเดล มีรุ่น `:free` | openrouter.ai |
+| `ANTHROPIC_API_KEY` | Claude (จ่ายตามใช้) | console.anthropic.com |
 
-## ตั้งค่าใน Netlify
-Site configuration → Environment variables → Add a variable → **Add a single variable**
-- Key `GEMINI_API_KEY` / Value = key ที่ได้ (ติ๊ก Secret ได้)
-- Key `ADMIN_PASSWORD` / Value = รหัสผ่านแอดมินที่ตั้งเอง (ยาว เดายาก)
-- ต้องใส่ **Value** ทุกตัว และเลือก "Same value for all deploy contexts" ถ้าเห็น "0 values" แปลว่ายังไม่ได้ใส่ค่า
-- แล้วไปแท็บ Deploys → Trigger deploy → Deploy site 1 ครั้ง (จำเป็น)
+ตั้งแค่ตัวที่จะใช้ ขั้นต่ำคือ `ADMIN_PASSWORD` + key ของนักสร้าง (ค่าเริ่มต้น Gemini)
+หมายเหตุ: OpenAI และ DeepSeek ไม่มี free tier ถ้าต้องการฟรีจริงให้ใช้ Gemini หรือรุ่น `:free` บน OpenRouter (รุ่นฟรีเปลี่ยนบ่อย ดูรายชื่อที่ openrouter.ai/collections/free-models)
 
-## เข้าหน้าแอดมิน
-กดปุ่ม **🔐 แอดมิน** มุมขวาบนของเว็บหลัก (หรือเปิด `/admin.html`) → ใส่ ADMIN_PASSWORD
-ในหน้าแอดมินมีปุ่ม "หน้าเว็บหลัก" กลับได้ แล้วไปแท็บ "ตั้งค่า AI" → "ทดสอบเชื่อมต่อ AI" เพื่อเช็กว่า key ใช้ได้
+## เริ่มใช้งาน
+1. เปิดเว็บ กดปุ่ม **🔐 แอดมิน** มุมขวาบน (หรือเปิด `/admin.html`) ใส่ ADMIN_PASSWORD
+2. แท็บ "ตั้งค่า AI" เลือกผู้ให้บริการ/รุ่นของแต่ละบทบาท กด "ทดสอบ" แล้ว "บันทึกการตั้งค่า"
+   - รุ่นที่ใช้ได้ดูใน AI Studio / หน้า pricing ของแต่ละเจ้า (ชื่อรุ่นเปลี่ยนบ่อย พิมพ์เองได้)
+   - ถ้าบทบาทไหนไม่มี key จะถูกข้ามเอง เหลือนักสร้างอย่างเดียวก็ทำงานได้
+3. ผู้ใช้เปิดเว็บ → สมัครบัญชีเอง (หรือแอดมินสร้างให้ในแท็บ "บัญชีผู้ใช้")
+4. ขอโควต้าเพิ่ม: แอดมินกด "+ โทเค็น" ที่บัญชีนั้น
 
-## ใช้งาน
-1. เปิด `https://ชื่อเว็บ.netlify.app/admin.html` → ใส่ ADMIN_PASSWORD
-2. แท็บ "ผู้ใช้ & Token" → สร้าง Token (แสดงครั้งเดียว) → ส่งให้ผู้ใช้
-3. ผู้ใช้เปิดเว็บหลัก ใส่ Token ในช่อง "Token ของคุณ" แล้วสร้าง addon ได้ตามโควต้า
-4. แท็บ "ตั้งค่า AI": เปลี่ยนโมเดล, max tokens, ใส่คำสั่งเพิ่มเติมให้ AI ทุกครั้ง, ประกาศบนหน้าเว็บ, ปุ่มปิด AI ฉุกเฉิน, ทดสอบการเชื่อมต่อ
+## โควต้า/โทเค็น
+- โควต้าประจำเดือน (ค่าเริ่มต้นตั้งได้) รีเซ็ตทุกเดือน
+- โทเค็น = เครดิตการสร้างเพิ่มเติม ใช้เมื่อโควต้าหมด ไม่หายเมื่อขึ้นเดือนใหม่
+- 1 งานสร้าง = 1 ครั้ง ไม่ว่าจะมีกี่ AI ช่วยกัน (แต่ใช้เวลาและค่า API มากขึ้นตามจำนวนบทบาทที่เปิด)
 
 ## ข้อมูลเก็บที่ไหน
-Netlify Blobs (ผู้ใช้เก็บเป็น hash ของ Token ไม่เก็บ Token จริง · log · ผลงานชั่วคราว · การตั้งค่า)
-ถ้าทำ Token หาย ให้กด "Token ใหม่" ในหน้าแอดมิน
+Netlify Blobs: บัญชี (รหัสผ่านเป็น hash) · session · log · ผลงานชั่วคราว · การตั้งค่า
+ผู้ใช้ที่เคยใช้ระบบ Token เดิมต้องสมัครบัญชีใหม่
 
 ## ทำไมใช้ Background Function
-ฟังก์ชัน Netlify ปกติจำกัดเวลาสั้น (ราว 10 วินาทีในแพ็กเกจฟรี) แต่ AI ใช้เวลานาน Background Function รันได้ถึง 15 นาที
-หน้าเว็บจึงส่งงานแล้วถามผลทุก 3 วินาที (เห็นข้อความ "AI กำลังออกแบบ…" ระหว่างรอ)
-
-## โมเดล 3 มิติ
-AI ออกแบบโมเดลเป็นกล่อง (voxel) → เว็บแปลงเป็นไฟล์ geometry + texture + client entity ให้อัตโนมัติ
-รองรับมอนสเตอร์และบล็อกตกแต่ง (โมเดลนิ่ง ยังไม่มีแอนิเมชันในเกม)
+ฟังก์ชันปกติของ Netlify จำกัดเวลาสั้น (ราว 10 วินาที) แต่ AI ใช้เวลานาน Background Function รันได้ถึง 15 นาที หน้าเว็บส่งงานแล้วถามผลทุก 3 วินาที และแสดงว่าตอนนี้ AI ตัวไหนกำลังทำงาน
+ปุ่ม "ทดสอบ" ในหน้าแอดมินเป็นฟังก์ชันปกติ จึงตัดที่ 8 วินาที
 
 ## ทดสอบในเกม
-เปิดไฟล์ .mcaddon → เปิดทั้ง Behavior/Resource Pack ในโลกใหม่ → Settings > Creator > Content Log GUI ดู error
-→ `/summon ns:ชื่อ` หรือ `/give @s ns:ชื่อ`
+เปิดไฟล์ .mcaddon → เปิดทั้ง Behavior/Resource Pack ในโลกใหม่ → Settings > Creator > Content Log GUI ดู error → `/summon ns:ชื่อ` หรือ `/give @s ns:ชื่อ`
