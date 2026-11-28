@@ -15,7 +15,7 @@ export const pickModel = (st, userModel) => {
   if (st.provider === 'anthropic') return m.startsWith('claude') ? m : 'claude-sonnet-5-5';
   return m.startsWith('gemini') ? m : 'gemini-3.8-flash';
 };
-export async function callAI(st, { system, user, max, model }) {
+export async function callAI(st, { system, user, max, model, quick }) {
   const provider = st.provider === 'anthropic' ? 'anthropic' : 'gemini';
   const key = process.env[keyName(provider)];
   if (!key) throw new Error('เซิร์ฟเวอร์ยังไม่ได้ตั้ง ' + keyName(provider) + ' (หรือยังไม่ได้ใส่ค่า/ยังไม่ได้ Deploy ใหม่)');
@@ -47,8 +47,8 @@ export async function callAI(st, { system, user, max, model }) {
   const busy = ({ r, d }) => r.status === 429 || r.status === 503 || /high demand|overloaded|unavailable/i.test(d.error?.message || '');
   const gone = ({ r, d }) => r.status === 404 || /no longer available|not found/i.test(d.error?.message || '');
   let res;
-  for (const m of [mdl, ...FALLBACK.filter(x => x !== mdl)]) {
-    for (let i = 0; i < 3; i++) {
+  for (const m of quick ? [mdl] : [mdl, ...FALLBACK.filter(x => x !== mdl)]) {
+    for (let i = 0; i < (quick ? 1 : 3); i++) {
       res = await gem(m);
       if (res.r.ok || !busy(res)) break;
       await new Promise(z => setTimeout(z, 4000 * (i + 1)));

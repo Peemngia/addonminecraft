@@ -39,7 +39,7 @@ export default async (req) => {
       case 'logs': return json({ logs: await logs(100) });
       case 'clearLogs': { const { blobs } = await lg.list(); await Promise.all(blobs.map(x => lg.delete(x.key))); return json({ ok: true }); }
       case 'test': {
-        try { const r = await callAI(st, { system: '', user: 'ตอบว่า ok', max: 50 }); return json({ ok: true, model: r.model, reply: r.text.slice(0, 80) }); }
+        try { const r = await callAI(st, { system: '', user: 'ตอบว่า ok', max: 50, quick: true }); return json({ ok: true, model: r.model, reply: r.text.slice(0, 80) }); }
         catch (e) { return json({ ok: false, model: pickModel(st), reply: e.message }); }
       }
       default: return json({ error: 'unknown op' }, 400);
