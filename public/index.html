@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Addon Builder สำหรับ Minecraft</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2ec;--bg2:#dfe9db;--card:rgba(255,255,255,.82);--tx:#18211b;--mu:#66736a;--bd:#d3dccf;--ac:#3f9a3a;--ac2:#7bd34f;--acx:#fff;--code:#111a14;--codetx:#cfeec6;--warn:#b4531a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1511;--bg2:#17211a;--card:rgba(28,38,31,.78);--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--code:#0a0f0b;--codetx:#c9e8c1;--warn:#eb9d66}}
+:root[data-theme="dark"]{--bg:#0f1511;--bg2:#17211a;--card:rgba(28,38,31,.78);--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--code:#0a0f0b;--codetx:#c9e8c1;--warn:#eb9d66}
+*,*:before,*:after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:var(--tx);font:15px/1.55 "Noto Sans Thai",system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,var(--bg2),transparent),radial-gradient(700px 400px at 100% 0,var(--bg2),transparent),var(--bg)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;max-width:1280px;margin:auto}
+.logo{width:38px;height:38px;border-radius:9px;background:linear-gradient(135deg,var(--ac2),var(--ac));display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px rgba(63,154,58,.4)}
+h1{font:14px/1.3 "Press Start 2P",monospace;margin:0;flex:1}
+h1 small{display:block;font:12px "Noto Sans Thai",sans-serif;color:var(--mu);margin-top:4px}
+main{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:16px;padding:0 20px 24px;max-width:1280px;margin:auto}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:16px;padding:16px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+h2{font-size:13px;margin:0 0 10px;color:var(--mu);font-weight:600;letter-spacing:.3px}
+textarea,input[type=text],select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px}
+textarea:focus,input:focus{outline:2px solid var(--ac);outline-offset:-1px}
+#prompt{min-height:96px;resize:vertical}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--acx);cursor:pointer;font-weight:600;transition:transform .1s}
+button:hover{transform:translateY(-1px)}button:disabled{opacity:.5;cursor:default;transform:none}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400}
+button.s:hover{border-color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{font-size:12.5px;padding:5px 10px;border-radius:99px}
+#log{max-height:200px;overflow:auto;margin:12px 0;display:flex;flex-direction:column;gap:6px}
+.m{padding:8px 11px;border-radius:12px;background:var(--bg);font-size:14px;white-space:pre-wrap}
+.m.u{background:var(--ac);color:var(--acx);align-self:flex-end}
+.mu{color:var(--mu);font-size:13px}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.set label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin-bottom:12px}
+.stat{border:1px solid var(--bd);border-radius:12px;padding:8px 10px;cursor:pointer;background:var(--bg);text-align:left;color:var(--tx);font-weight:400}
+.stat.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.stat b{font-size:22px;display:block;line-height:1.1}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1}
+.tabs button.s.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.acc{border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;overflow:hidden;background:var(--bg)}
+.hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.hd:hover{background:var(--bg2)}
+.dot{width:14px;height:14px;border-radius:4px;flex:none}
+.hd .t{flex:1;font-weight:600}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--bg2);color:var(--mu)}
+.chev{transition:transform .2s;color:var(--mu)}.acc.open .chev{transform:rotate(90deg)}
+.bd{display:none;padding:0 12px 12px}.acc.open .bd{display:block}
+.stage{height:270px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#2b3a30,#0b110d);overflow:hidden;position:relative;touch-action:none;cursor:grab}
+.stage canvas{display:block;width:100%!important;height:100%!important}
+.stage .tag{position:absolute;left:10px;top:8px;font-size:11px;color:#9fb8a4;pointer-events:none}
+.rgrid{display:flex;align-items:center;gap:16px;justify-content:center;padding:18px;border-radius:12px;background:var(--bg2);flex-wrap:wrap}
+.g3{display:grid;grid-template-columns:repeat(3,46px);gap:4px;background:#8b8b8b;padding:6px;border-radius:6px}
+.g3 i{width:46px;height:46px;background:#c6c6c6;border:2px solid #555;display:grid;place-items:center;font:700 14px monospace;color:#111;font-style:normal}
+.g3 i span{width:26px;height:26px;border-radius:4px;display:grid;place-items:center;color:#fff;text-shadow:0 1px 2px #000}
+.files{display:grid;grid-template-columns:230px 1fr;gap:12px}
+@media(max-width:620px){.files{grid-template-columns:1fr}}
+#tree{font:13px ui-monospace,monospace;overflow:auto;max-height:420px}
+#tree div{padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+#tree div:hover,#tree .on{background:var(--bg2)}#tree .d{color:var(--mu);cursor:default}
+#ed{min-height:320px;background:var(--code);color:var(--codetx);font:12.5px/1.5 ui-monospace,monospace;border:0;resize:vertical;white-space:pre}
+.warn{color:var(--warn);font-size:13px;margin:4px 0}
+input[type=range]{accent-color:var(--ac);width:90px}
+</style>
+</head>
+<body>
+<header><div class="logo">⛏️</div><h1>ADDON BUILDER<small>สร้าง addon Minecraft Bedrock ด้วย AI พร้อมพรีวิวเรียลไทม์</small></h1><a href="/admin.html" class="s" id="adm" style="text-decoration:none;font-size:13px;padding:7px 12px;border-radius:8px;border:1px solid var(--bd);color:inherit;white-space:nowrap">🔐 แอดมิน</a><button class="s" id="theme" aria-label="ธีม">🌓</button></header>
+<main>
+<section>
+<div class="card">
+<h2>✨ บอกไอเดียของคุณ</h2>
+<div class="chips" id="chips"></div>
+<textarea id="prompt" placeholder="เช่น ดาบไฟที่จุดไฟมอนสเตอร์ พร้อมสูตรคราฟต์และเอฟเฟกต์ประกายไฟ"></textarea>
+<div class="row" style="margin-top:10px"><button id="go">สร้าง / แก้ไข</button><button class="s" id="clr">เริ่มใหม่</button><span class="mu" id="st"></span></div>
+<div id="log"></div>
+<h2>⚙️ ตั้งค่า</h2>
+<div class="set"><div><label>Namespace</label><input type="text" id="ns" value="myaddon"></div><div><label>@minecraft/server</label><input type="text" id="ver" value="1.16.0"></div>
+<div><label>ประเภท</label><select id="kind"><option>ผสมได้ทุกอย่าง</option><option>อาวุธและเครื่องมือ</option><option>มอนสเตอร์/บอส</option><option>บล็อกและโลก</option><option>ระบบเกม/คำสั่ง</option><option>เอฟเฟกต์/เวทมนตร์</option></select></div>
+<div><label>ความโหด</label><select id="pw"><option>สมดุล</option><option>โหด</option><option>สุดโหด</option></select></div>
+<div><label>ความละเอียด</label><select id="dt"><option>ละเอียด</option><option>ปานกลาง</option><option>กระชับ</option></select></div>
+<div><label>Token ของคุณ (ขอจากแอดมิน)</label><input type="text" id="code"></div></div>
+<div class="row" style="margin-top:10px"><button class="s" id="un">↩ ย้อนกลับ</button><button class="s" id="lint">🔍 ตรวจ addon</button></div>
+</div>
+</section>
+<section class="card">
+<div id="empty" class="mu" style="padding:40px 10px;text-align:center">ยังไม่มี addon<br>พิมพ์ไอเดียทางซ้ายแล้วกดสร้าง ชิ้นส่วนทั้งหมดจะแสดงเป็นรายการให้กดดูตัวอย่างเรียลไทม์</div>
+<div id="out" hidden>
+<div class="row" style="margin-bottom:6px"><strong id="nm" style="flex:1;font-size:17px"></strong><button id="dl">⬇ ส่งออก .mcaddon</button><button class="s" id="dl2">แยก BP/RP (.mcpack)</button></div>
+<p class="mu" id="ds" style="margin:0 0 12px"></p>
+<div class="stats" id="stats"></div>
+<div class="tabs"><button class="s on" data-t="p">🎬 ชิ้นส่วน</button><button class="s" data-t="f">📁 ไฟล์ / แก้โค้ด</button></div>
+<div id="tp">
+<div class="tools"><button class="s" id="pp">⏸ หยุด</button><span class="mu">ความเร็ว</span><input type="range" id="sp" min="0.2" max="3" step="0.1" value="1"><button class="s" id="ca">ย่อทั้งหมด</button><button class="s" id="sv">💾 บันทึกโปรเจกต์</button><button class="s" id="ld">📂 เปิดโปรเจกต์</button><input type="file" id="fi" accept=".json" hidden></div>
+<div id="pl"></div>
+</div>
+<div id="tf" hidden>
+<div id="warns"></div>
+<div class="files"><div id="tree"></div><div><div class="row" style="margin-bottom:6px"><span class="mu" id="fp" style="flex:1"></span><button class="s" id="cp">คัดลอก</button></div><textarea id="ed" spellcheck="false"></textarea></div></div>
+</div>
+</div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const h=(t,c,x,k)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;(k||[]).forEach(n=>e.append(n));return e};
+const KIND={item:['⚔️','ไอเทม'],block:['🧱','บล็อก'],entity:['👾','มอนสเตอร์'],effect:['✨','เอฟเฟกต์'],recipe:['📜','สูตรคราฟต์'],script:['⚙️','สคริปต์']};
+let addon=null,sel=null,uu={},filter='all',paused=false,speed=1,T=0;const live={};
+const note=t=>{$('st').textContent=t||''};
+const say=(t,u)=>{const d=h('div','m'+(u?' u':''),t);$('log').append(d);$('log').scrollTop=1e9};
+$('theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=(r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark'?'light':'dark'};
+const ideas=["ดาบไฟ + สูตรคราฟต์","มอนสเตอร์สไลม์ม่วงดรอปเพชร","บล็อกเรืองแสงพร้อมประกายลอย","ไม้กายสิทธิ์ยิงสายฟ้า","ค้างคาวยักษ์บินได้","คำสั่งแชต !home วาร์ปกลับบ้าน","เอฟเฟกต์วงเวทมนตร์รอบตัวผู้เล่น"];
+ideas.forEach(t=>{const b=h('button','s',t);b.onclick=()=>{$('prompt').value=t};$('chips').append(b)});
+const rb=h('button','s','🎲 สุ่ม');rb.onclick=()=>{$('prompt').value=ideas[Math.random()*ideas.length|0]};$('chips').append(rb);
+
+function manifests(a){
+  const v=$('ver').value.trim()||'1.16.0';
+  ['bp','rp','bm','rm','sm'].forEach(k=>uu[k]=uu[k]||crypto.randomUUID());
+  const js=a.files.some(f=>/^BP\/scripts\/.+\.js$/.test(f.path)),rp=a.files.some(f=>f.path.startsWith('RP/'))||texFiles().length>0;
+  const bp={format_version:2,header:{name:a.name+' BP',description:a.description||'',uuid:uu.bp,version:[1,0,0],min_engine_version:[1,21,50]},modules:[{type:'data',uuid:uu.bm,version:[1,0,0]}]};
+  if(js){bp.modules.push({type:'script',language:'javascript',uuid:uu.sm,entry:'scripts/main.js',version:[1,0,0]});bp.dependencies=[{module_name:'@minecraft/server',version:v}]}
+  if(rp)(bp.dependencies=bp.dependencies||[]).push({uuid:uu.rp,version:[1,0,0]});
+  const o=[{path:'BP/manifest.json',content:JSON.stringify(bp,null,2),auto:1}];
+  if(rp)o.push({path:'RP/manifest.json',content:JSON.stringify({format_version:2,header:{name:a.name+' RP',description:a.description||'',uuid:uu.rp,version:[1,0,0],min_engine_version:[1,21,50]},modules:[{type:'resources',uuid:uu.rm,version:[1,0,0]}]},null,2),auto:1});
+  return o;
+}
+const all=()=>{if(!addon)return[];const m=manifests(addon),ic=pix({tex:'icon',kind:'block',color:(addon.pieces[0]||{}).color}),gen=texFiles(),gp=new Set(gen.map(f=>f.path)),o=m.concat(addon.files.filter(f=>!gp.has(f.path)),gen);
+  o.push({path:'BP/pack_icon.png',content:'(PNG pack icon)',bin:ic,auto:1});if(m.length>1)o.push({path:'RP/pack_icon.png',content:'(PNG pack icon)',bin:ic,auto:1});return o};
+function derive(fs){const k=[[/\/items\//,'item'],[/\/blocks\//,'block'],[/\/entit(y|ies)\//,'entity'],[/\/recipes\//,'recipe'],[/\/scripts\//,'script']],o=[];
+  fs.forEach(f=>{for(const[r,kind]of k)if(r.test(f.path)){o.push({kind,name:f.path.split('/').pop().replace(/\.\w+$/,''),file:f.path,color:'#5fb85a'});break}});return o}
+
+/* ---------- 3D builders ---------- */
+const col=c=>new THREE.Color(/^#[0-9a-f]{6}$/i.test(c||'')?c:'#5fb85a');
+function build(p){if(p.model&&p.model.bones)return buildModel(p);
+  const g=new THREE.Group(),c=col(p.color),gl=p.glow?col(p.glow):null,d=c.clone().multiplyScalar(.5),br=0x6b4a2b,s=p.shape||'';
+  g.userData.limbs=[];
+  const B=(w,hh,dd,cc,x,y,z,e,par)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,dd),new THREE.MeshStandardMaterial({color:cc,roughness:.55,metalness:.15,emissive:e||0,emissiveIntensity:e?.9:0}));m.position.set(x||0,y||0,z||0);(par||g).add(m);return m};
+  if(p.kind==='item'){
+    if(s==='pickaxe'){B(.12,1.7,.1,br);B(1.3,.2,.12,c,0,.75,0,gl);B(.2,.4,.12,c,-.7,.6,0,gl);B(.2,.4,.12,c,.7,.6,0,gl)}
+    else if(s==='axe'){B(.12,1.7,.1,br);B(.6,.55,.1,c,.35,.6,0,gl)}
+    else if(s==='gem'){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.7),new THREE.MeshStandardMaterial({color:c,emissive:gl||c,emissiveIntensity:.5,roughness:.2,metalness:.4}));m.scale.y=1.3;g.add(m)}
+    else if(s==='wand'){B(.1,1.5,.1,br);const m=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshStandardMaterial({color:c,emissive:gl||c,emissiveIntensity:1}));m.position.y=.9;g.add(m)}
+    else{B(.26,1.5,.08,c,0,.45,0,gl);B(.8,.13,.14,d,0,-.35);B(.13,.5,.11,br,0,-.65);B(.2,.12,.14,d,0,-.95)}
+  }else if(p.kind==='block'){B(1.2,1.2,1.2,c,0,0,0,gl);if(gl)B(.7,.7,1.24,gl,0,0,0,gl),B(1.24,.7,.7,gl,0,0,0,gl)}
+  else if(p.kind==='entity'){
+    const c2=c.clone().offsetHSL(0,0,.08),eye=gl||0xffffff,L=(m,ph)=>g.userData.limbs.push([m,ph]);
+    if(s==='quadruped'){B(1.2,.55,.55,c);B(.5,.5,.5,c2,.8,.25,0);B(.08,.1,.1,eye,1.06,.35,.13,gl);B(.08,.1,.1,eye,1.06,.35,-.13,gl);[[.4,.2,0],[.4,-.2,Math.PI],[-.4,.2,Math.PI],[-.4,-.2,0]].forEach(([x,z,ph])=>{const m=B(.2,.55,.2,d,x,-.5,z);L(m,ph)})}
+    else if(s==='slime'){const m=B(1.1,1.1,1.1,c);m.material.transparent=true;m.material.opacity=.7;B(.4,.4,.4,d,0,-.1,0);B(.14,.14,.05,0x111111,-.25,.15,.56);B(.14,.14,.05,0x111111,.25,.15,.56);g.userData.squash=m}
+    else if(s==='flyer'){B(.5,.5,.8,c);B(.4,.4,.4,c2,0,.1,.55);B(.07,.07,.05,eye,-.1,.18,.76,gl);B(.07,.07,.05,eye,.1,.18,.76,gl);[-1,1].forEach(k=>{const w=new THREE.Group();w.position.set(k*.25,.1,0);g.add(w);B(1.1,.06,.6,d,k*.55,0,0,0,w);g.userData.limbs.push([w,k,'z'])})}
+    else{B(.6,.9,.32,c,0,.2,0);B(.52,.52,.52,c2,0,.95,0);B(.1,.1,.05,eye,-.13,1,.27,gl);B(.1,.1,.05,eye,.13,1,.27,gl);[-1,1].forEach(k=>{const a=B(.22,.8,.22,d,k*.42,.2,0),l=B(.26,.8,.26,d,k*.15,-.65,0);L(a,k);L(l,-k)})}
+  }
+  return g;
+}
+function mkP(o){
+  const N=o.count||150,st=o.style||'burst',c=col(o.color||'#ffa94d'),geo=new THREE.BufferGeometry(),pos=new Float32Array(N*3),cl=new Float32Array(N*3);
+  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(cl,3));
+  const r=Array.from({length:N},()=>[Math.random(),Math.random(),Math.random()]);
+  const pt=new THREE.Points(geo,new THREE.PointsMaterial({size:.1,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  pt.frustumCulled=false;
+  pt.userData.upd=t=>{for(let i=0;i<N;i++){const q=r[i],l=(t*.55*(.6+q[2]*.8)+i/N)%1,a=q[0]*6.283;let x=0,y=0,z=0;
+    if(st==='fire'){const k=(.35+q[1]*.3)*(1-l);x=Math.cos(a)*k;z=Math.sin(a)*k;y=-.2+l*1.8}
+    else if(st==='ring'){const k=l*1.8;x=Math.cos(a)*k;z=Math.sin(a)*k;y=-.5}
+    else if(st==='orbit'){const aa=a+t*2.2+l*5;x=Math.cos(aa)*.9;z=Math.sin(aa)*.9;y=(l-.5)*1.8}
+    else if(st==='rain'){x=(q[0]-.5)*1.8;z=(q[1]-.5)*1.8;y=1.2-l*2.4}
+    else if(st==='smoke'){x=Math.cos(a)*l*.7;z=Math.sin(a)*l*.7;y=l*2-.4}
+    else{const th=q[1]*3.14,k=l*1.6;x=Math.sin(th)*Math.cos(a)*k;y=Math.cos(th)*k;z=Math.sin(th)*Math.sin(a)*k}
+    const f=Math.sin(l*3.14159);pos.set([x,y,z],i*3);cl.set([c.r*f,c.g*f,c.b*f],i*3)}
+    geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true};
+  return pt;
+}
+function mount(p,wrap){
+  const W=wrap.clientWidth||420,H=270,r=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H);wrap.append(r.domElement);
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,W/H,.1,50);cam.position.set(0,.5,4.8);cam.lookAt(0,.1,0);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x334433,.95));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(2,3,3);sc.add(dl);
+  const g=build(p);sc.add(g);
+  if(p.glow){const pl=new THREE.PointLight(col(p.glow),1.4,8);pl.position.set(0,.5,1.5);sc.add(pl)}
+  let pt=null;if(p.kind==='effect')pt=mkP(p.particles||{style:p.shape,color:p.color});else if(p.particles)pt=mkP(p.particles);
+  if(pt){if(p.kind!=='effect')pt.position.y=.2;sc.add(pt)}
+  const v={r,sc,cam,g,pt,p,drag:0,wrap};live[p.uid]=v;let x0=null;
+  r.domElement.onpointerdown=e=>{x0=e.clientX;r.domElement.setPointerCapture(e.pointerId)};
+  r.domElement.onpointermove=e=>{if(x0!=null){v.drag+=(e.clientX-x0)*.012;x0=e.clientX}};
+  r.domElement.onpointerup=()=>{x0=null};
+}
+function unmount(uid){const v=live[uid];if(!v)return;v.r.dispose();v.r.forceContextLoss();v.r.domElement.remove();delete live[uid]}
+let last=performance.now();
+(function loop(n){const dt=Math.min((n-last)/1000,.1);last=n;if(!paused)T+=dt*speed;
+  for(const id in live){const v=live[id],g=v.g,an=v.p.anim||(v.p.kind==='item'?'spin':'bob');
+    g.rotation.y=v.drag+(an==='swing'?0:T*.9);g.rotation.z=an==='swing'?Math.sin(T*3)*.6:0;g.position.y=an==='bob'?Math.sin(T*2)*.12:0;
+    g.userData.limbs.forEach(([m,ph,ax])=>{m.rotation[ax||'x']=Math.sin(T*(ax?8:4)+ph*(ax?1:1.57))*(ax?.6:.6)*(ax?ph:1)});
+    if(g.userData.squash)g.userData.squash.scale.y=1+Math.sin(T*4)*.1;
+    if(v.pt)v.pt.userData.upd(T);v.r.render(v.sc,v.cam)}
+  requestAnimationFrame(loop)})(last);
+
+/* ---------- UI ---------- */
+function stats(){const c={};addon.pieces.forEach(p=>c[p.kind]=(c[p.kind]||0)+1);const s=$('stats');s.textContent='';
+  const mk=(k,ic,lb,n)=>{const b=h('button','stat'+(filter===k?' on':''),null,[h('b',null,n),document.createTextNode(ic+' '+lb)]);b.onclick=()=>{filter=k;stats();pieces()};s.append(b)};
+  mk('all','🎯','ทั้งหมด',addon.pieces.length);Object.keys(KIND).forEach(k=>c[k]&&mk(k,KIND[k][0],KIND[k][1],c[k]))}
+function pieces(){
+  for(const id in live)unmount(id);const pl=$('pl');pl.textContent='';
+  addon.pieces.filter(p=>filter==='all'||p.kind===filter).forEach(p=>{
+    const k=KIND[p.kind]||KIND.item,dot=h('span','dot');dot.style.background=col(p.color).getStyle();
+    const a=h('div','acc'),hd=h('div','hd',null,[h('span',null,k[0]),dot,h('span','t',p.name||p.kind),h('span','badge',k[1]),h('span','chev','▶')]),bd=h('div','bd');
+    hd.onclick=()=>{const o=a.classList.toggle('open');if(o)fill(p,bd);else{unmount(p.uid);bd.textContent=''}
+      const ids=Object.keys(live);if(ids.length>4){const old=ids[0];unmount(old);const el=document.querySelector('[data-u="'+old+'"]');if(el){el.textContent='';el.closest('.acc').classList.remove('open')}}};
+    bd.dataset.u=p.uid;a.append(hd,bd);pl.append(a)});
+  if(!pl.children.length)pl.append(h('div','mu','ไม่มีชิ้นส่วนในหมวดนี้'))}
+function fill(p,bd){
+  bd.textContent='';
+  if(p.desc)bd.append(h('p','mu',p.desc));
+  if(p.kind==='recipe'){
+    const g=h('div','g3'),pat=p.pattern||[],key=p.key||{};
+    for(let y=0;y<3;y++)for(let x=0;x<3;x++){const ch=(pat[y]||'')[x]||' ',kk=key[ch],i=h('i');
+      if(kk){const s=h('span',null,ch);s.style.background=col(kk.color).getStyle();s.title=kk.name||'';i.append(s)}g.append(i)}
+    const rs=p.result||{},o=h('i'),sp=h('span',null,rs.count>1?rs.count:'★');sp.style.cssText='width:26px;height:26px;border-radius:4px;display:grid;place-items:center;color:#fff;text-shadow:0 1px 2px #000;background:'+col(rs.color).getStyle();
+    const ob=h('div','g3');ob.style.gridTemplateColumns='46px';const oi=h('i');oi.append(sp);ob.append(oi);
+    bd.append(h('div','rgrid',null,[g,h('span',null,'➜'),ob]),h('p','mu',(rs.name||'ผลลัพธ์')+' × '+(rs.count||1)));
+  }else if(p.kind==='script'&&!p.particles){bd.append(h('p','mu','สคริปต์ไม่มีภาพ 3 มิติ — ดูและแก้โค้ดได้ในแท็บ "ไฟล์"'))}
+  else{
+    const st=h('div','stage',null,[h('span','tag','ลากเพื่อหมุน')]);bd.append(st);mount(p,st);
+    const rec=h('button','s','🎥 บันทึกคลิป 5 วินาที');rec.style.marginTop='8px';rec.onclick=()=>record(p,rec);bd.append(rec);
+  }
+  if(p.file){const b=h('button','s','เปิดไฟล์ '+p.file);b.style.cssText='margin:8px 0 0 8px';b.onclick=()=>{sel=p.file;tab('f');files()};bd.append(b)}
+}
+async function record(p,btn){
+  const v=live[p.uid];if(!v||!window.MediaRecorder){note('เบราว์เซอร์นี้บันทึกคลิปไม่ได้');return}
+  const mt=MediaRecorder.isTypeSupported('video/webm')?{mimeType:'video/webm'}:{},mr=new MediaRecorder(v.r.domElement.captureStream(30),mt),ch=[];
+  mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
+  mr.onstop=async()=>{btn.textContent='🎥 บันทึกคลิป 5 วินาที';btn.disabled=false;save(new Blob(ch,{type:'video/webm'}),(p.name||'clip').replace(/[^\w-]/g,'_')+'.webm');};
+  btn.disabled=true;btn.textContent='● กำลังบันทึก…';mr.start();setTimeout(()=>mr.stop(),5000)}
+function warn(){const w=$('warns');w.textContent='';const l=lint();if(!l.length)w.append(h('div','mu','✓ ผ่านการตรวจทุกข้อ (ยังต้องทดสอบในเกมจริง)'));l.forEach(t=>w.append(h('div','warn',t)))}
+function files(){
+  const fs=all(),t=$('tree');t.textContent='';let last='';
+  fs.slice().sort((a,b)=>a.path.localeCompare(b.path)).forEach(f=>{const ps=f.path.split('/'),dir=ps.slice(0,-1).join('/');
+    if(dir!==last){t.append(h('div','d','📁 '+dir));last=dir}
+    const e=h('div',f.path===sel?'on':'','  📄 '+ps.pop());e.onclick=()=>{sel=f.path;files()};t.append(e)});
+  if(!sel||!fs.some(f=>f.path===sel))sel=fs[0].path;
+  const f=fs.find(x=>x.path===sel),ed=$('ed');ed.value=f.content;ed.readOnly=!!f.auto;$('fp').textContent=f.path+(f.auto?' (สร้างอัตโนมัติ)':'');
+  ed.oninput=()=>{if(!f.auto){f.content=ed.value;warn()}};warn()}
+function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$('tp').hidden=t!=='p';$('tf').hidden=t!=='f';if(t==='f')files()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function render(){$('empty').hidden=!!addon;$('out').hidden=!addon;if(!addon)return;
+  $('nm').textContent=addon.name;$('ds').textContent=addon.description||'';filter='all';stats();pieces();if(!$('tf').hidden)files()}
+$('pp').onclick=()=>{paused=!paused;$('pp').textContent=paused?'▶ เล่น':'⏸ หยุด'};
+$('sp').oninput=e=>{speed=+e.target.value};
+$('ca').onclick=()=>pieces();
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('ed').value);note('คัดลอกแล้ว')}catch(e){$('ed').select()}};
+$('clr').onclick=()=>{for(const id in live)unmount(id);addon=null;uu={};$('log').textContent='';render()};
+
+function parse(t){t=t.replace(/```json|```/g,'');return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+function setAddon(j){if(addon)hist.push(JSON.stringify({addon,uu}));
+  const fl=(j.files||[]).filter(f=>f&&typeof f.path==='string'&&typeof f.content==='string'&&/^(BP|RP)\//.test(f.path)&&!f.path.includes('..')&&!/(manifest|item_texture|terrain_texture)\.json$/.test(f.path)&&!/pack_icon\.png$/.test(f.path));
+  let ps=(Array.isArray(j.pieces)?j.pieces:[]).filter(p=>p&&KIND[p.kind]);if(!ps.length)ps=derive(fl);
+  ps.forEach((p,i)=>p.uid='p'+i);
+  addon={name:(j.name||'MyAddon').replace(/[^\w-]/g,'')||'MyAddon',description:j.description||'',files:fl,pieces:ps};sel=null}
+async function api(body){
+  const id=crypto.randomUUID(),F='/.netlify/functions/';
+  const r=await fetch(F+'generate-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,id,token:$('code').value.trim(),opts:{ns:$('ns').value.trim().toLowerCase()||'myaddon',ver:$('ver').value.trim(),kind:$('kind').value,pw:$('pw').value,dt:$('dt').value}})});
+  if(!r.ok)throw new Error('ส่งคำสั่งไม่สำเร็จ ('+r.status+')');
+  for(let i=0;i<200;i++){await new Promise(z=>setTimeout(z,3000));
+    const j=await(await fetch(F+'job?id='+id)).json();
+    if(j.status==='pending')continue;if(j.error)throw new Error(j.error);return j.data}
+  throw new Error('หมดเวลารอ AI')}
+const snap=()=>({name:addon.name,description:addon.description,files:addon.files,pieces:addon.pieces});
+$('go').onclick=async()=>{
+  const q=$('prompt').value.trim();if(!q)return;
+  say(q,1);$('prompt').value='';$('go').disabled=true;note('AI กำลังออกแบบและเขียน addon… (อาจใช้เวลา 1–2 นาที)');
+  try{
+    let j=await api({action:'generate',prompt:q,addon:addon?snap():null});setAddon(j);say(j.message||'สร้างเสร็จแล้ว');
+    const er=lint().filter(t=>t[0]==='✖');
+    if(er.length){note('พบข้อผิดพลาด ให้ AI แก้อัตโนมัติ…');j=await api({action:'fix',errors:er,addon:snap()});setAddon(j);say('แก้ข้อผิดพลาดอัตโนมัติแล้ว')}
+    render();
+  }catch(e){say('เกิดข้อผิดพลาด: '+(e.message||'ลองใหม่อีกครั้ง'))}
+  $('go').disabled=false;me()};
+async function zipOf(fs,strip){const z=new JSZip();fs.forEach(f=>{if(strip&&!f.path.startsWith(strip))return;const p=strip?f.path.slice(strip.length):f.path;f.bin?z.file(p,f.bin,{base64:true}):z.file(p,f.content)});return z.generateAsync({type:'blob'})}
+function save(b,n){const a=h('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+$('dl').onclick=async()=>save(await zipOf(all()),addon.name+'.mcaddon');
+$('dl2').onclick=async()=>{const fs=all();save(await zipOf(fs,'BP/'),addon.name+'_BP.mcpack');if(fs.some(f=>f.path.startsWith('RP/')))setTimeout(async()=>save(await zipOf(fs,'RP/'),addon.name+'_RP.mcpack'),700)};
+$('sv').onclick=()=>save(new Blob([JSON.stringify({addon,uu})],{type:'application/json'}),addon.name+'-project.json');
+$('ld').onclick=()=>$('fi').click();
+$('fi').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());uu=j.uu||{};setAddon(j.addon);render();say('เปิดโปรเจกต์ '+addon.name+' แล้ว')}catch(x){note('ไฟล์โปรเจกต์ไม่ถูกต้อง')}e.target.value=''};
+
+const hist=[],tc={};
+const hash=s=>{let x=2166136261;for(const c of s){x^=c.charCodeAt(0);x=Math.imul(x,16777619)}return x>>>0};
+const rng=s=>{let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function pix(p){const k=[p.tex,p.color,p.glow,p.shape,p.kind].join('|');if(tc[k])return tc[k];
+  const cv=document.createElement('canvas');cv.width=cv.height=16;const x=cv.getContext('2d'),r=rng(k),c=col(p.color),gl=p.glow?col(p.glow):null,br=new THREE.Color(0x6b4a2b),s=p.shape||'sword';
+  const px=(i,j,cc,f)=>{x.fillStyle='#'+cc.clone().multiplyScalar(f||1).getHexString();x.fillRect(i,j,1,1)};
+  const L=(x0,y0,x1,y1,cc,f)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)px(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),cc,f)};
+  if(p.kind==='block'){for(let i=0;i<16;i++)for(let j=0;j<16;j++)px(i,j,c,(i%15==0||j%15==0)?.6:.75+r()*.4);if(gl)for(let n=0;n<30;n++)px(2+r()*12|0,2+r()*12|0,gl,1.2)}
+  else if(s==='gem'){for(let j=0;j<16;j++){const w=j<8?j:15-j;for(let i=7-w;i<=8+w;i++)px(i,j,c,.7+(i%3)*.15+r()*.1)}}
+  else if(s==='pickaxe'){L(2,14,12,4,br);L(4,3,13,3,c);L(4,3,3,6,c,.8);L(13,3,14,6,c,.8)}
+  else if(s==='axe'){L(2,14,11,5,br);for(let j=2;j<9;j++)L(9,j,13,j,c,j%2?.9:1.1)}
+  else if(s==='wand'){L(3,14,11,6,br);for(let i=11;i<14;i++)for(let j=3;j<6;j++)px(i,j,gl||c,1.2)}
+  else{L(2,13,13,2,c);L(3,13,14,2,c,1.3);L(4,9,8,13,br,.9);L(1,14,3,12,br)}
+  if(gl&&p.kind==='item')for(let n=0;n<4;n++)px(r()*16|0,r()*16|0,gl,1.3);
+  return tc[k]=cv.toDataURL('image/png').split(',')[1]}
+function buildModel(p){const g=new THREE.Group(),n=new THREE.Group();g.add(n);
+  (p.model.bones||[]).forEach(b=>(b.cubes||[]).slice(0,80).forEach(k=>{const o=k.o||[0,0,0],s=k.s||[1,1,1],c=col(k.c);
+    const m=new THREE.Mesh(new THREE.BoxGeometry(Math.max(s[0],.01)/16,Math.max(s[1],.01)/16,Math.max(s[2],.01)/16),new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.1,emissive:k.e?c:0,emissiveIntensity:k.e?.9:0}));
+    m.position.set((o[0]+s[0]/2)/16,(o[1]+s[1]/2)/16,(o[2]+s[2]/2)/16);n.add(m)}));
+  const bx=new THREE.Box3().setFromObject(n),sz=bx.getSize(new THREE.Vector3()),ct=bx.getCenter(new THREE.Vector3());
+  n.position.set(-ct.x,-ct.y,-ct.z);g.scale.setScalar(2.6/Math.max(sz.x,sz.y,sz.z,.01));g.userData.limbs=[];return g}
+function genModel(p,blk){
+  const pal=[],ix=c=>{c=/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():'#888888';let i=pal.indexOf(c);if(i<0){i=pal.length;pal.push(c)}return i},bb=[1e9,1e9,1e9,-1e9,-1e9,-1e9],cl=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
+  const bones=(p.model.bones||[]).slice(0,40).map(b=>({name:String(b.n||'bone').replace(/\W/g,'_'),pivot:(b.p||[0,0,0]).map(Number),cubes:(b.cubes||[]).slice(0,80).map(k=>{
+    let o=(k.o||[0,0,0]).map(Number),s=(k.s||[1,1,1]).map(v=>Math.max(+v||0,0));
+    if(blk){o=[cl(o[0],-8,8),cl(o[1],0,16),cl(o[2],-8,8)];s=[Math.min(s[0],8-o[0]),Math.min(s[1],16-o[1]),Math.min(s[2],8-o[2])]}
+    const i=ix(k.c),uv=[(i%16)*4,(i/16|0)*4],u={};['north','east','south','west','up','down'].forEach(f=>u[f]={uv,uv_size:[4,4]});
+    o.forEach((v,a)=>{bb[a]=Math.min(bb[a],v);bb[a+3]=Math.max(bb[a+3],v+s[a])});return{origin:o,size:s,uv:u}})}));
+  const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d');pal.forEach((c,i)=>{x.fillStyle=c;x.fillRect((i%16)*4,(i/16|0)*4,4,4)});
+  const d={identifier:'geometry.'+p.id.replace(':','_'),texture_width:64,texture_height:64};
+  if(!blk){d.visible_bounds_width=Math.ceil(Math.max(bb[3]-bb[0],bb[5]-bb[2])/16)+1;d.visible_bounds_height=Math.ceil(bb[4]/16)+1;d.visible_bounds_offset=[0,Math.max(bb[4],16)/32,0]}
+  return{geo:{format_version:'1.12.0','minecraft:geometry':[{description:d,bones}]},png:cv.toDataURL('image/png').split(',')[1]}}
+function texFiles(){if(!addon)return[];const o=[],it={},bl={},B=(path,bin)=>o.push({path,content:'(PNG สร้างอัตโนมัติ)',bin,auto:1}),J=(path,j)=>o.push({path,content:JSON.stringify(j,null,2),auto:1});
+  addon.pieces.forEach(p=>{
+    if(p.model&&p.model.bones&&/^\w+:\w+$/.test(p.id||'')&&(p.kind==='entity'||p.kind==='block')){
+      const sid=p.id.replace(':','_'),nm=p.id.split(':')[1],blk=p.kind==='block',m=genModel(p,blk);
+      J('RP/models/'+(blk?'blocks':'entity')+'/'+nm+'.geo.json',m.geo);
+      if(blk){bl[sid]={textures:'textures/blocks/'+sid};B('RP/textures/blocks/'+sid+'.png',m.png)}
+      else{B('RP/textures/entity/'+sid+'.png',m.png);J('RP/entity/'+nm+'.entity.json',{format_version:'1.10.0','minecraft:client_entity':{description:{identifier:p.id,materials:{default:'entity_alpha'},textures:{default:'textures/entity/'+sid},geometry:{default:'geometry.'+sid},render_controllers:['controller.render.default'],spawn_egg:{base_color:'#'+col(p.color).getHexString(),overlay_color:'#'+col(p.glow||p.color).getHexString()}}}})}
+      return}
+    if(!p.tex||!/^\w+$/.test(p.tex))return;const m=p.kind==='item'?it:p.kind==='block'?bl:null;if(!m)return;
+    const d=p.kind==='item'?'items':'blocks';m[p.tex]={textures:'textures/'+d+'/'+p.tex};B('RP/textures/'+d+'/'+p.tex+'.png',pix(p))});
+  if(Object.keys(it).length)J('RP/textures/item_texture.json',{resource_pack_name:addon.name,texture_name:'atlas.items',texture_data:it});
+  if(Object.keys(bl).length)J('RP/textures/terrain_texture.json',{resource_pack_name:addon.name,texture_name:'atlas.terrain',padding:8,num_mip_levels:4,texture_data:bl});
+  return o}
+function lint(){const out=[],ns=($('ns').value.trim()||'myaddon').toLowerCase(),ids={};
+  all().forEach(f=>{if(f.path.endsWith('.json')){try{const j=JSON.parse(f.content),m=f.content.match(/"identifier"\s*:\s*"([^"]+)"/);
+    if(m){if(!m[1].startsWith(ns+':')&&!m[1].startsWith('minecraft:'))out.push('⚠ '+f.path+': identifier ไม่ขึ้นต้นด้วย '+ns+':');if(ids[m[1]])out.push('✖ '+f.path+': identifier ซ้ำกับ '+ids[m[1]]);ids[m[1]]=f.path}
+    if(!j.format_version&&/^(BP|RP)\/(items|blocks|entities|recipes|particles)\//.test(f.path))out.push('⚠ '+f.path+': ไม่มี format_version')}catch(e){out.push('✖ '+f.path+': JSON ผิดรูปแบบ — '+e.message)}}
+    if(/^BP\/scripts\/.+\.js$/.test(f.path)){if(!/@minecraft\/server/.test(f.content))out.push('⚠ '+f.path+': ไม่ได้ import @minecraft/server');if(/\bwindow\.|document\.|require\(/.test(f.content))out.push('✖ '+f.path+': ใช้ API ที่ Script API ไม่รองรับ')}});
+  if(addon)addon.pieces.forEach(p=>{if((p.kind==='item'||p.kind==='block')&&!p.tex)out.push('⚠ '+(p.name||p.kind)+': ไม่มี tex จึงไม่มีไอคอนในเกม')});
+  return out}
+$('lint').onclick=()=>{if(!addon)return;tab('f');warn()};
+$('un').onclick=()=>{const s=hist.pop();if(!s){note('ไม่มีเวอร์ชันก่อนหน้า');return}const j=JSON.parse(s);addon=j.addon;uu=j.uu;sel=null;render();note('ย้อนกลับแล้ว')};
+const q2=h('div','chips');['เพิ่มสกิลพิเศษ','เพิ่มบอสที่ดรอปของชิ้นนี้','เพิ่มสูตรคราฟต์','เพิ่มเอฟเฟกต์อนุภาคเท่ๆ','ปรับบาลานซ์ให้โหดขึ้น'].forEach(t=>{const b=h('button','s','+ '+t);b.onclick=()=>{if(addon){$('prompt').value=t;$('go').click()}else note('สร้าง addon ก่อน');};q2.append(b)});$('chips').after(q2);
+const R0=render;render=()=>{R0();try{localStorage.setItem('ab',JSON.stringify({addon,uu}))}catch(e){}};
+try{const sv=JSON.parse(localStorage.getItem('ab'));if(sv&&sv.addon){addon=sv.addon;uu=sv.uu||{};render()}}catch(e){}
+
+const LN=lint;lint=()=>{const o=LN();(addon?addon.pieces:[]).forEach(p=>{if(p.model){const nm=p.name||'model',n=(p.model.bones||[]).reduce((a,b)=>a+(b.cubes||[]).length,0);
+  if(!/^\w+:\w+$/.test(p.id||''))o.push('✖ '+nm+': model ต้องมี id รูปแบบ ns:name');if(!n)o.push('✖ '+nm+': โมเดลไม่มี cubes');else if(n<12)o.push('⚠ '+nm+': โมเดลมีแค่ '+n+' cubes อาจดูเรียบเกินไป')}});return o};
+$('code').value=localStorage.getItem('ab_tok')||'';
+async function me(){const t=$('code').value.trim();localStorage.setItem('ab_tok',t);if(!t){note('');return}
+  try{const r=await fetch('/.netlify/functions/job?me=1',{headers:{'x-token':t}}),j=await r.json();note(r.ok?'👤 '+j.name+' · ใช้ '+j.used+'/'+j.quota+' ครั้งเดือนนี้':j.error)}catch(e){}}
+$('code').onchange=me;me();
+fetch('/.netlify/functions/job?config=1').then(r=>r.json()).then(c=>{if(c.announcement)say('📢 '+c.announcement);if(c.enabled===false)say('⚠ ระบบ AI ปิดชั่วคราว')}).catch(()=>{});
+</script>
+</body>
+</html>

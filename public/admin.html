@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Admin · Addon Studio</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef2ec;--card:#fff;--tx:#18211b;--mu:#66736a;--bd:#d3dccf;--ac:#3f9a3a;--ac2:#7bd34f;--acx:#fff;--bad:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#1a231d;--tx:#e7efe8;--mu:#95a499;--bd:#2c3a30;--ac:#5fc058;--ac2:#a6f06b;--acx:#08140a;--bad:#ef7a6c}}
+*,*:before,*:after{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14.5px/1.5 "Noto Sans Thai",system-ui,sans-serif}
+.w{max-width:1100px;margin:auto;padding:16px}h1{font-size:19px;margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+button{font:inherit;border:0;border-radius:8px;padding:7px 12px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--acx);font-weight:600;cursor:pointer}
+button.s{background:transparent;color:var(--tx);border:1px solid var(--bd);font-weight:400}button.d{background:var(--bad);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--bd);border-radius:12px;padding:10px}.st b{font-size:24px;display:block}.mu{color:var(--mu);font-size:13px}
+.tabs{display:flex;gap:6px;margin:12px 0}.tabs button.on{background:var(--ac);color:var(--acx)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.tok{font:13px ui-monospace,monospace;background:var(--bg);padding:8px;border-radius:8px;word-break:break-all;border:1px dashed var(--ac)}
+.ok{color:var(--ac)}.bad{color:var(--bad)}label{font-size:12.5px;color:var(--mu);display:block;margin:8px 0 3px}
+</style></head><body><div class="w">
+<div id="login" class="card" style="max-width:380px;margin:60px auto"><h1>🔐 Admin · Addon Studio</h1><label>รหัสผ่านแอดมิน</label><input type="password" id="pw"><p class="bad" id="le"></p><div class="row"><button id="lg">เข้าสู่ระบบ</button><a href="/"><button class="s" type="button">← กลับหน้าเว็บหลัก</button></a></div></div>
+<div id="app" hidden>
+<div class="row"><h1 style="flex:1">⛏️ Admin · Addon Studio</h1><a href="/"><button class="s" type="button">หน้าเว็บหลัก</button></a><button class="s" id="out">ออกจากระบบ</button></div>
+<div class="tabs" id="tabs"></div><div id="v"></div></div></div>
+<script>
+const $=i=>document.getElementById(i),h=(t,c,x,k)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;(k||[]).forEach(n=>e.append(n));return e};
+let pw=sessionStorage.getItem('pw')||'',tab='ov';
+async function A(op,x){const r=await fetch('/.netlify/functions/admin',{method:'POST',body:JSON.stringify({pw,op,...x})}),j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const D=x=>x?new Date(x).toLocaleString('th-TH'):'-',N=x=>(x||0).toLocaleString('th-TH');
+const stat=(k,v)=>h('div','st',null,[h('b',null,v),h('span','mu',k)]);
+function logT(L){const t=h('table'),hd=h('tr');['เวลา','ผู้ใช้','งาน','ผล','โมเดล','โทเค็น เข้า/ออก','เวลา(วิ)','ข้อผิดพลาด'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
+  L.forEach(l=>t.append(h('tr',null,null,[h('td',null,D(l.t)),h('td',null,l.user),h('td',null,l.action),h('td',l.ok?'ok':'bad',l.ok?'✓':'✖'),h('td',null,l.model||''),h('td',null,N(l.tin)+' / '+N(l.tout)),h('td',null,(l.ms/1000).toFixed(1)),h('td','mu',l.err||'')])));
+  return h('div','tw',null,[t])}
+async function show(){const v=$('v');v.textContent='กำลังโหลด…';
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  try{v.textContent='';
+  if(tab==='ov'){const o=await A('overview');v.append(h('div','g',null,[stat('ผู้ใช้ทั้งหมด',N(o.users)),stat('ใช้งานเดือนนี้',N(o.active)),stat('คำขอสำเร็จเดือนนี้',N(o.requests)),stat('โทเค็นเข้า',N(o.tin)),stat('โทเค็นออก',N(o.tout)),stat('สถานะ AI',o.settings.enabled?'เปิด':'ปิด')]),h('h3',null,'กิจกรรมล่าสุด'),logT(o.logs))}
+  if(tab==='us'){const {users}=await A('users'),f=h('div','card'),tk=h('div');
+    const nm=h('input'),q=h('input'),ex=h('input'),nt=h('input');nm.placeholder='ชื่อผู้ใช้';q.type='number';q.placeholder='โควต้า/เดือน';ex.type='date';nt.placeholder='หมายเหตุ';
+    const cb=h('button',null,'+ สร้าง Token');cb.onclick=async()=>{try{const r=await A('createUser',{name:nm.value,quota:q.value,expires:ex.value,note:nt.value});tk.textContent='';tk.append(h('p','mu','Token (แสดงครั้งเดียว คัดลอกให้ผู้ใช้):'),h('div','tok',r.token));navigator.clipboard&&navigator.clipboard.writeText(r.token).catch(()=>{});setTimeout(()=>{},0);const rl=h('button','s','รีเฟรชรายชื่อ');rl.onclick=show;tk.append(rl)}catch(e){alert(e.message)}};
+    f.append(h('b',null,'สร้างผู้ใช้ใหม่'),h('div','g',null,[nm,q,ex,nt]),h('div','row',null,[cb]),tk);
+    const t=h('table'),hd=h('tr');['ชื่อ','Token','ใช้/โควต้า','หมดอายุ','ใช้ล่าสุด','สถานะ','จัดการ'].forEach(x=>hd.append(h('th',null,x)));t.append(hd);
+    users.forEach(u=>{const act=(l,fn,c)=>{const b=h('button',c||'s',l);b.onclick=async()=>{try{await fn();show()}catch(e){alert(e.message)}};return b};
+      const up=p=>A('updateUser',{id:u.id,patch:p});
+      t.append(h('tr',null,null,[h('td',null,u.name+(u.note?' · '+u.note:'')),h('td','mu','ak_…'+u.id.slice(0,6)),h('td',null,u.used+' / '+u.quota),h('td',null,u.expires?D(u.expires).split(' ')[0]:'-'),h('td',null,D(u.last)),h('td',u.disabled?'bad':'ok',u.disabled?'ปิด':'ใช้งาน'),
+        h('td','row',null,[act('โควต้า',()=>{const v=prompt('โควต้าต่อเดือน',u.quota);return v==null?0:up({quota:v})}),act('หมดอายุ',()=>{const v=prompt('วันหมดอายุ YYYY-MM-DD (ว่าง = ไม่หมด)',u.expires||'');return v==null?0:up({expires:v})}),act('โมเดล',()=>{const v=prompt('โมเดลเฉพาะผู้ใช้นี้ (ว่าง = ใช้ค่าหลัก)',u.model||'');return v==null?0:up({model:v})}),act(u.disabled?'เปิด':'ปิด',()=>up({disabled:!u.disabled})),act('รีเซ็ตการใช้',()=>up({resetUsage:true})),
+        act('Token ใหม่',async()=>{if(!confirm('ออก Token ใหม่? ของเดิมจะใช้ไม่ได้'))return;const r=await A('regen',{id:u.id});prompt('Token ใหม่ (คัดลอก)',r.token)}),act('ลบ',()=>confirm('ลบผู้ใช้ '+u.name+'?')?A('deleteUser',{id:u.id}):0,'d')])]))});
+    v.append(f,h('div','card tw',null,[t]))}
+  if(tab==='ai'){const {settings:s}=await A('overview'),F=(l,e)=>{const d=h('div');d.append(h('label',null,l),e);return d};
+    const en=h('input');en.type='checkbox';en.checked=s.enabled;en.style.width='auto';
+    const pv=h('select');[['gemini','Google Gemini (มี free tier)'],['anthropic','Anthropic Claude (จ่ายตามใช้)']].forEach(([v,l])=>{const o=h('option',null,l);o.value=v;pv.append(o)});pv.value=s.provider||'gemini';
+    const md=h('input'),dl=h('datalist');md.value=s.model;md.setAttribute('list','ml');dl.id='ml';
+    const fill=()=>{dl.textContent='';(pv.value==='gemini'?['gemini-2.5-flash','gemini-2.5-pro','gemini-2.5-flash-lite']:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5']).forEach(m=>{const o=h('option');o.value=m;dl.append(o)})};fill();
+    pv.onchange=()=>{fill();md.value=pv.value==='gemini'?'gemini-2.5-flash':'claude-sonnet-5-5'};
+    const n=(v)=>{const i=h('input');i.type='number';i.value=v;return i},dq=n(s.defaultQuota),t1=n(s.tokens['ละเอียด']),t2=n(s.tokens['ปานกลาง']),t3=n(s.tokens['กระชับ']);
+    const xp=h('textarea');xp.rows=5;xp.value=s.extraPrompt;const an=h('input');an.value=s.announcement;
+    const res=h('p','mu'),sv=h('button',null,'บันทึกการตั้งค่า'),ts=h('button','s','ทดสอบเชื่อมต่อ AI');
+    sv.onclick=async()=>{try{await A('saveSettings',{s:{enabled:en.checked,provider:pv.value,model:md.value,defaultQuota:dq.value,t1:t1.value,t2:t2.value,t3:t3.value,extraPrompt:xp.value,announcement:an.value}});res.textContent='✓ บันทึกแล้ว'}catch(e){res.textContent=e.message}};
+    ts.onclick=async()=>{res.textContent='กำลังทดสอบ…';try{const r=await A('test');res.textContent=(r.ok?'✓ ':'✖ ')+r.model+': '+r.reply}catch(e){res.textContent=e.message}};
+    v.append(h('div','card',null,[h('div','row',null,[en,h('b',null,'เปิดระบบ AI (ปิดเพื่อหยุดทุกคนทันที)')]),F('ผู้ให้บริการ AI',pv),F('โมเดลหลัก (พิมพ์ชื่อรุ่นเองได้ ดูรุ่นที่ใช้ได้ใน aistudio.google.com)',md),dl,F('โควต้าเริ่มต้น/เดือน (ผู้ใช้ใหม่)',dq),h('div','g',null,[F('max tokens: ละเอียด',t1),F('ปานกลาง',t2),F('กระชับ',t3)]),F('คำสั่งเพิ่มเติมให้ AI ทุกครั้ง (สไตล์โมเดล กฎของเซิร์ฟเวอร์ ฯลฯ)',xp),F('ประกาศบนหน้าเว็บ',an),h('div','row',null,[sv,ts]),res]))}
+  if(tab==='lg'){const {logs}=await A('logs'),c=h('button','d','ล้าง log');c.onclick=async()=>{if(confirm('ล้าง log ทั้งหมด?')){await A('clearLogs');show()}};v.append(h('div','row',null,[c]),h('div','card',null,[logT(logs)]))}
+  }catch(e){v.textContent='';v.append(h('p','bad',e.message))}}
+async function enter(){try{await A('ping');$('login').hidden=true;$('app').hidden=false;show()}catch(e){$('le').textContent=e.message;sessionStorage.removeItem('pw')}}
+[['ov','ภาพรวม'],['us','ผู้ใช้ & Token'],['ai','ตั้งค่า AI'],['lg','Log']].forEach(([k,l])=>{const b=h('button','s',l);b.dataset.t=k;b.onclick=()=>{tab=k;show()};$('tabs').append(b)});
+$('lg').onclick=()=>{pw=$('pw').value;sessionStorage.setItem('pw',pw);enter()};$('pw').onkeydown=e=>{if(e.key==='Enter')$('lg').click()};
+$('out').onclick=()=>{sessionStorage.removeItem('pw');location.reload()};if(pw)enter();
+</script></body></html>
